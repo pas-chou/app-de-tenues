@@ -19,3 +19,18 @@
 - **« Remettre comme avant » remet aussi les tailles de départ** des pièces de cette tenue. C'est annulable.
 - **En sombre, les vêtements gardent un fond gris clair**, sinon les noirs ne se voient pas.
 - **Ombre plus simple dans la grille des vêtements** : avec 200 photos, l'ombre double ralentissait le défilement dans le moteur de Safari.
+
+## Astuces, tendances et « Refaire un look »
+
+- **La tenue sûre garde sa place** : elle ignore les tendances, et une astuce y est seulement nommée si elle est déjà là.
+- **« Troisième pièce » retirée** : l'app comptait déjà les couches, et l'astuce en enlevait par temps froid.
+- **Largeur du jean jamais utilisée** dans « Cuir et capuche » : les sources ne sont pas d'accord entre elles.
+- **« Large avec près du corps » demande une coupe ample et une coupe ajustée connues**, pas deux coupes normales.
+- **Une force de 0,5 pour les tendances sages** : seule la tenue osée peut les utiliser, elles ne doivent pas l'assagir.
+- **Aucun bonus** si une pièce visible va mal avec le style, ou si tu as mis un pouce bas à cette association.
+- **Pouces : 1, puis 0,7, puis 0,4, puis arrêt** au troisième pouce bas. Se reprend dans les réglages.
+- **L'explication ne cite pas les créateurs**, seulement le média et la date.
+- **« Ajouter une capture » n'analyse pas l'image** : une touche prélève une couleur. L'image est réduite avant d'être gardée.
+- **Une capture effacée part pour de bon à l'ouverture suivante de l'app**, pour que « Annuler » marche. Il en va de même des photos de vêtements.
+- **Sauvegarde au format 2**, avec les inspirations. L'app relit les anciennes ; une vieille version de l'app refuse les nouvelles.
+- **Fins de tendance** : ce sont des estimations, pas des données des sources.

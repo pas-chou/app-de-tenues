@@ -16,5 +16,5 @@
 - [x] 3. Astuces et tendances dans le moteur
 - [x] 4. Explications, « En ce moment », « Mieux connaître mes vêtements », réglages
 - [x] 5. Refaire un look, mes inspirations
-- [ ] 6. Comparaison (`notes/COMPARAISON.md`)
-- [ ] 7. Guide (`notes/TENDANCES.md`), captures, site, bilan
+- [x] 6. Comparaison (`notes/COMPARAISON.md`)
+- [x] 7. Guide (`notes/TENDANCES.md`), captures, site, bilan
