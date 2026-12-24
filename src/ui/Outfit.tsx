@@ -63,7 +63,7 @@ export function OutfitPage({ style, ids }: { style: StyleId; ids: string[] }) {
   return (
     <main class="page outfit-page">
       <Top title={STYLES[style].label} to={`matin/${style}`}>
-        {touched && <button class="link" onClick={reset}>Remettre comme avant</button>}
+        {touched && <button class="ic" onClick={reset} aria-label="Remettre comme avant" title="Remettre comme avant"><Icon n="annuler" /></button>}
         <button class="ic" onClick={save} disabled={busy} aria-label="Enregistrer l’image"><Icon n="partage" /></button>
       </Top>
       <div class="o-stage">
@@ -80,7 +80,7 @@ export function OutfitPage({ style, ids }: { style: StyleId; ids: string[] }) {
             <button onClick={() => setSel(null)} aria-label="Fini"><Icon n="coche" /></button>
           </div>
         ) : has('veste') ? (
-          <div class="outer"><span>Veste</span><div class="seg">{OUTER.map((o) => <button key={o.id} aria-pressed={layout.outer === o.id} onClick={() => saveLayout({ ...layout, outer: o.id })}>{o.label}</button>)}</div></div>
+          <div class="outer"><span>{TYPES[list.find((g) => slotOf(g) === 'veste')!.type].label}</span><div class="seg">{OUTER.map((o) => <button key={o.id} aria-pressed={layout.outer === o.id} onClick={() => saveLayout({ ...layout, outer: o.id })}>{o.label}</button>)}</div></div>
         ) : <p class="hint center">Touche une pièce pour la régler ou la changer.</p>}
       </div>
       <div class="o-info">

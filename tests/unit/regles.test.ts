@@ -136,3 +136,18 @@ test('chaque couleur du nuancier est reconnue, et les tailles de départ sont ce
   for (const s of SWATCHES) expect(colorInfo(s.hex).name).toBe(s.name);
   expect(TYPES.tshirt.size).toEqual({ h: 70 }); expect(TYPES.manteau.size).toEqual({ h: 105 }); expect(TYPES.casquette.size).toEqual({ w: 26 });
 });
+
+describe('règles ajoutées à la relecture', () => {
+  test('jamais casquette et écharpe ensemble, et trois phrases différentes', () => {
+    everyCase((r) => {
+      const { outfits } = propose(r);
+      for (const o of outfits) { const t = o.ids.map((id) => get(id, r.garments).type); expect(t.includes('casquette') && t.includes('echarpe')).toBe(false); expect(o.pitch.length).toBeGreaterThan(10); }
+    });
+    for (const style of STYLE_IDS) for (const l of LEVELS) expect(new Set(propose(req({ style, weather: manualWeather(l, false) })).outfits.map((o) => o.pitch)).size).toBe(3);
+  });
+  test('pas de chemise sous un sweat en streetwear ou en sportif quand un t-shirt est là', () => {
+    for (const style of ['streetwear', 'sportif'] as StyleId[]) for (const l of LEVELS) for (const o of propose(req({ style, weather: manualWeather(l, false) })).outfits) {
+      const t = o.ids.map((id) => get(id).type); expect(t.includes('chemise') && t.includes('sweat')).toBe(false);
+    }
+  });
+});

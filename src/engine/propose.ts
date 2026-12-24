@@ -2,7 +2,7 @@ import { PATTERNS, TYPES } from '../data/catalog';
 import { STYLES } from '../data/styles';
 import type { Garment, HouseId, Settings, Slot, StyleId, Vote, Weather, Worn } from '../types';
 import { colorInfo } from './color';
-import { explain, missingText } from './explain';
+import { boldText, explain, missingText } from './explain';
 import { itemFit, learnPairs, recency, scoreOutfit, type Context, type Outfit, type Score } from './score';
 import { fitsWeather, warmthGap } from './weatherfit';
 
@@ -21,7 +21,7 @@ export interface Request {
 export type Kind = 'sure' | 'travaillee' | 'osee';
 export const KIND_LABEL: Record<Kind, string> = { sure: 'La sûre', travaillee: 'La travaillée', osee: 'L’osée' };
 
-export interface Proposal { kind: Kind; ids: string[]; score: Score; reasons: string[] }
+export interface Proposal { kind: Kind; ids: string[]; score: Score; reasons: string[]; /** La phrase courte de la carte. */ pitch: string }
 export interface Result {
   outfits: Proposal[];
   /** Ce qui manque pour ce style, ou null si tout va bien. */
@@ -71,7 +71,7 @@ function layersClash(list: Garment[]): boolean {
     || (has('blazer') && (has('jogging') || has('short'))) || (has('blazer') && has('sweat') && has('chemise'))
     || (has('habillees') && (has('jogging') || has('maillot'))) || (has('manteau') && (has('short') || has('jogging') && has('habillees')))
     || (maille && list.some((g) => (g.type === 'tshirt' || g.type === 'maillot') && PATTERNS[g.pattern].strength > 0.7))
-    || (has('robe') && (has('sweat') && has('blazer')));
+    || (has('casquette') && has('echarpe')) || (has('robe') && (has('sweat') && has('blazer')));
 }
 
 interface Scored extends Outfit { s: Score }
@@ -178,7 +178,15 @@ export function propose(r: Request): Result {
     used = new Set();
     chosen = pick(all, used);
   }
-  const outfits = chosen.map(({ kind, o }) => ({ kind, ids: o.list.map((g) => g.id), score: o.s, reasons: explain(o, x) }));
+  const said: string[] = [];
+  const outfits = chosen.map(({ kind, o }) => {
+    const reasons = explain(o, x), options = [kind === 'osee' ? boldText(o) : null, reasons[1], reasons[2], reasons[0]].filter((t): t is string => !!t && !/^(Un peu léger|Tu risques)|un peu moins dans/.test(t));
+    // Trois cartes, trois phrases : on évite de redire la même chose.
+    const start = (t: string) => t.split(' ').slice(0, 4).join(' ');
+    const pitch = options.find((t) => !said.includes(start(t))) ?? options[0]!;
+    said.push(start(pitch));
+    return { kind, ids: o.list.map((g) => g.id), score: o.s, reasons, pitch };
+  });
   const n = outfits.length;
   const notice = n < 3
     ? `${n === 1 ? 'Une seule tenue' : 'Deux tenues seulement'} : il n’y a pas assez de vêtements propres et adaptés ici pour en faire trois vraiment différentes.`

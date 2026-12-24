@@ -9,7 +9,7 @@
 - **Une seule tenue par jour.** « Je mets ça » une deuxième fois remplace la première et rend ses utilisations.
 - **Annuler plus tard ne resalit pas** un vêtement lavé entre-temps.
 - **Détourage : on garde aussi une forme qui fait au moins le quart de la plus grande.** Sinon, une paire de chaussures perdrait une chaussure.
-- **Fond très uni : le bord calculé sur la photo remplace celui du modèle** s'ils sont presque identiques, car il est plus net.
+- **Fond uni : le bord calculé sur la photo affine celui du modèle** seulement près du contour, car il est plus net. Le modèle décide toujours ce qui est dedans ou dehors.
 - **Recherche de ville par Open-Meteo aussi** (`geocoding-api.open-meteo.com`), avec une position arrondie à environ 1 km.
 - **Sans ville ni réseau, le temps est choisi d'après la saison** et se corrige d'un geste.
 - **La sauvegarde est un fichier ZIP** : il s'ouvre partout, et les photos restent récupérables même sans l'app.
@@ -17,3 +17,5 @@
 - **Tenues au doigt : toucher d'abord la pièce, puis la glisser.** Sinon, la page ne pourrait plus défiler.
 - **Une tenue portée remplace l'écran du choix** pour la journée, avec « Changer de tenue ».
 - **« Remettre comme avant » remet aussi les tailles de départ** des pièces de cette tenue. C'est annulable.
+- **En sombre, les vêtements gardent un fond gris clair**, sinon les noirs ne se voient pas.
+- **Ombre plus simple dans la grille des vêtements** : avec 200 photos, l'ombre double ralentissait le défilement dans le moteur de Safari.

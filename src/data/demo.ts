@@ -21,7 +21,7 @@ const ROWS: Row[] = [
   ['pull', '#1f2a44', 'a'], ['pull', '#ebe1cc', 'a'], ['pull', '#6b1f2f', 'b'], ['pull', '#be8d2c', 'a', 'uni', 'ample'],
   ['veste', '#4c6b92', 'a', 'uni', 'normale', { name: 'Veste en jean' }], ['veste', '#17181b', 'a', 'uni', 'ample', { name: 'Blouson noir' }], ['blazer', '#1f2a44', 'a'], ['manteau', '#474a50', 'a'], ['manteau', '#b58550', 'b'],
   ['jean', '#4c6b92', 'a'], ['jean', '#17181b', 'a', 'uni', 'ample'], ['jean', '#26344f', 'b', 'uni', 'pres', { name: 'Jean brut' }],
-  ['pantalon', '#cdb796', 'a', 'uni', 'normale', { dress: 3, name: 'Chino beige' }], ['pantalon', '#474a50', 'a', 'uni', 'pres', { dress: 5 }], ['pantalon', '#17181b', 'b'],
+  ['pantalon', '#cdb796', 'a', 'uni', 'normale', { dress: 3, name: 'Chino' }], ['pantalon', '#474a50', 'a', 'uni', 'pres', { dress: 5 }], ['pantalon', '#17181b', 'b'],
   ['jogging', '#474a50', 'a'], ['short', '#1f2a44', 'b'],
   ['baskets', '#f5f4f0', 'a'], ['baskets', '#17181b', 'b'], ['habillees', '#6a4631', 'a'], ['bottines', '#17181b', 'a'],
   ['casquette', '#1f2a44', 'a'], ['echarpe', '#8d9095', 'a'],

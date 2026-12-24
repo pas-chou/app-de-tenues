@@ -155,6 +155,8 @@ export function scoreOutfit(o: Outfit, x: Context): Score {
   let color = colors.score;
   if (dressHi - dressLo >= 3) color -= 0.2; // un écart trop grand entre sport et habillé
   if (s.vif < 0.1 && colors.kind !== 'neutres' && colors.kind !== 'tonsurton') color -= 0.25;
+  if (top.type === 'sweat' && (s.types.chemise ?? 0) < 0.5 && list.some((g) => g.type === 'chemise')) color -= 0.35; // pas de chemise sous un sweat en streetwear ou en sportif
+  if (top.type === 'pull' && list.some((g) => g.type === 'tshirt' && isHidden(g, list) && colorInfo(top.color).lch.l - colorInfo(g.color).lch.l > 55)) color -= 0.15; // un t-shirt foncé se devine sous une maille claire
   if (list.filter(isDenim).length > 1) color -= 0.3; // jean et veste en jean du même bleu
   const contrast = contrastScore(top, bottom, s);
   const pattern = patternScore(list);
@@ -166,7 +168,9 @@ export function scoreOutfit(o: Outfit, x: Context): Score {
   const same = x.recentSets.some((r) => r.includes(top.id) && r.includes(bottom.id));
   const variety = Math.max(0, 1 - vary / 2.2 - (same ? 0.4 : 0));
   const like = likeScore(list, x.pairs);
-  const total = style * 0.4 + color * 0.17 + contrast * 0.06 + pattern * 0.08 + volume * 0.06 + warmth * 0.12 + variety * 0.11 + like * 0.16;
+  const total = style * 0.4 + color * 0.17 + contrast * 0.06 + pattern * 0.08 + volume * 0.06 + warmth * 0.12 + variety * 0.11 + like * 0.16
+    - (gap > 1.2 ? 0.04 + (gap - 1.2) * 0.05 : 0) // vraiment trop léger pour ce matin
+    - (s.vif === 0 && list.some((g) => !isHidden(g, list) && colorInfo(g.color).lch.l > 60) ? 0.15 : 0); // du clair casse un style tout sombre
   const strong = list.reduce((m, g) => Math.max(m, isHidden(g, list) ? 0 : PATTERNS[g.pattern].strength), 0);
   const jump = Math.abs(colorInfo(top.color).lch.l - colorInfo(bottom.color).lch.l) / 100;
   // Dans un style calme, l'audace vient des volumes et du clair-obscur, pas des couleurs vives.

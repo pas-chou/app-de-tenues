@@ -28,7 +28,7 @@ export function NeverEditor() {
   const { neverColors, neverTypes } = useStore().data.settings;
   return (
     <>
-      <h3>Couleurs</h3>
+      <h2 class="h3">Couleurs</h2>
       <div class="swatches">
         {FAMILIES.map((f) => (
           <button key={f.id} class="swatch no" aria-pressed={neverColors.includes(f.id)} onClick={() => setSettings({ neverColors: toggle(neverColors, f.id) })}>
@@ -36,7 +36,7 @@ export function NeverEditor() {
           </button>
         ))}
       </div>
-      <h3>Types de vêtements</h3>
+      <h2 class="h3">Types de vêtements</h2>
       <div class="chips wrap">
         {SLOTS.flatMap((s) => s.types).map((t) => <button key={t} class="chip no" aria-pressed={neverTypes.includes(t)} onClick={() => setSettings({ neverTypes: toggle(neverTypes, t) })}>{TYPES[t].plural}</button>)}
       </div>
@@ -72,7 +72,7 @@ export function HousesEditor() {
             <input value={s.houseNames[h]} maxLength={24} onChange={(e) => rename(h, e.currentTarget.value)} /></label>
         ))}
       </div>
-      <h3>Calendrier de 14 jours</h3>
+      <h2 class="h3">Calendrier de 14 jours</h2>
       {s.calendar ? (
         <>
           <p class="hint">Touche un jour pour changer de maison. Ces deux semaines se répètent.</p>

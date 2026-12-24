@@ -1,6 +1,6 @@
 // Fait marcher l'app sans réseau. Écrit automatiquement à la construction.
-const VERSION = 'd0fe4e587e5d';
-const FILES = [["a/fg-ext-Cvgdx4cy.woff2","c53f18ecf4be"],["a/fg-latin-CfZa4wxB.woff2","414d5dfe5f3d"],["a/index-34z0iD1A.js","f67efba1c241"],["a/index-Ds9zpe6s.css","53e21b0707b3"],["a/ort-wasm-simd-threaded-qh98TCA_.wasm","4b884c203b0f"],["a/u2netp-DLqaPuCM.onnx","309c8469258d"],["a/worker-CXUZhij_.js","8bc6a41ba2f3"],["icons/apple-touch-icon.png","ad6e594905ae"],["icons/icon-192.png","5b9a19cab534"],["icons/icon-512.png","38f915f9e207"],["icons/icon.svg","1604784ebe8c"],["index.html","0830bf44dde0"],["manifest.webmanifest","e78586b2735f"]];
+const VERSION = 'f5465c096809';
+const FILES = [["a/fg-ext-Cvgdx4cy.woff2","c53f18ecf4be"],["a/fg-latin-CfZa4wxB.woff2","414d5dfe5f3d"],["a/index-1RWNs2zY.js","7c1cd2182197"],["a/index-DeNwoCkS.css","a16b7aece13d"],["a/ort-wasm-simd-threaded-qh98TCA_.wasm","4b884c203b0f"],["a/u2netp-DLqaPuCM.onnx","309c8469258d"],["a/worker-CXUZhij_.js","8bc6a41ba2f3"],["icons/apple-touch-icon.png","ad6e594905ae"],["icons/icon-192.png","5b9a19cab534"],["icons/icon-512.png","38f915f9e207"],["icons/icon.svg","1604784ebe8c"],["index.html","aa4bbe2e9c77"],["manifest.webmanifest","e78586b2735f"]];
 const CACHE = `tenues-${VERSION}`;
 const root = new URL('./', self.location.href).href;
 const keyOf = ([file, hash]) => `${root}${file}?v=${hash}`;

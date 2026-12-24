@@ -3,7 +3,6 @@ import type { Garment, HouseId, StyleId, Weather } from '../types';
 import { STYLE_IDS, STYLES } from '../data/styles';
 import { KIND_LABEL } from '../engine/propose';
 import { describe, listText } from '../engine/explain';
-import { TYPES } from '../data/catalog';
 import { longDay } from '../logic/dates';
 import { planBag } from '../logic/houses';
 import { shortages, shortageText } from '../logic/laundry';
@@ -114,7 +113,7 @@ function Tomorrow() {
   return (
     <section class="notice soft">
       <h2>Demain : {name}</h2>
-      <p>{plan.nights > 1 ? `Pour ${plan.nights} jours. ` : 'Pour une journée. '}{plan.lacks.length ? `Là-bas, il y a peu de ${listText(plan.lacks.map((l) => `${l.label} (${l.have})`))}.` : 'Tu as tout ce qu’il faut là-bas.'}</p>
+      <p>{plan.nights > 1 ? `Pour ${plan.nights} jours. ` : 'Pour une journée. '}{!garments.some((g) => g.house === plan.to && !g.dirty) ? 'Rien de propre n’est rangé là-bas.' : plan.lacks.length ? `Là-bas, il y a peu de ${listText(plan.lacks.map((l) => `${l.label} (${l.have})`))}.` : 'Tu as tout ce qu’il faut là-bas.'}</p>
       <button class="btn" onClick={show}><Icon n="sac" s={20} />{settings.bag.length ? `Sac prêt : ${settings.bag.length}` : 'Préparer mon sac'}</button>
       {open && (
         <Sheet title="Dans le sac" tall onClose={() => setOpen(false)}>
@@ -165,7 +164,7 @@ export function Morning({ style }: { style: StyleId | null }) {
   );
   const worn1 = today && !again && !style;
   return (
-    <main class={cx('page morning', style && 'has-style')}>
+    <main class={cx('page morning', style ? 'has-style' : !worn1 && 'choose')}>
       <div class="m-left">
         {head}
         {!worn1 && (
@@ -193,7 +192,7 @@ export function Morning({ style }: { style: StyleId | null }) {
             {res.outfits.map((o) => (
               <button key={o.ids.join()} class={cx('outfit', o.kind)} onClick={() => go(outfitPath(style, o.ids))}>
                 <FlatLay list={byIds(garments, o.ids)} layout={layoutOf(o.ids)} />
-                <span class="o-text"><b>{KIND_LABEL[o.kind]}</b><span>{o.reasons[1]}</span><small>{byIds(garments, o.ids).map((g) => g.name || TYPES[g.type].label).join(', ')}</small></span>
+                <span class="o-text"><b>{KIND_LABEL[o.kind]}</b><span>{o.pitch}</span></span>
               </button>
             ))}
           </div>
@@ -203,7 +202,6 @@ export function Morning({ style }: { style: StyleId | null }) {
           {res.outfits.length === 3 && <button class="btn big more" onClick={() => { nextRound(s.today, style); redraw((n) => n + 1); scrollTo({ top: 0 }); }}>Trois autres</button>}
         </section>
       )}
-      {!style && !worn1 && <div class="wide-only aside" aria-hidden="true"><p>Choisis un style : trois tenues apparaissent ici.</p></div>}
     </main>
   );
 }

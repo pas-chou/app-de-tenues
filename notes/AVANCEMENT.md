@@ -5,6 +5,6 @@
 - [x] 3. Photos et détourage, gomme et pinceau
 - [x] 4. Aperçu superposé, réglage au doigt
 - [x] 5. Météo, sauvegarde, installation, hors réseau
-- [ ] 6. Relecture exigeante (captures, 15 défauts, 24 tenues)
-- [ ] 7. Finitions (200 vêtements, accessibilité)
+- [x] 6. Relecture exigeante (captures, 15 défauts, 24 tenues)
+- [x] 7. Finitions (200 vêtements, accessibilité)
 - [ ] Bilan

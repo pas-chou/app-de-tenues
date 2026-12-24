@@ -57,6 +57,15 @@ export function explain(o: Outfit, x: Context): string[] {
   return out;
 }
 
+/** Ce qui rend une tenue osée, quand ce n'est pas une couleur vive. */
+export function boldText(o: Outfit): string | null {
+  if (o.top === o.bottom || readColors(o.list).strong) return null;
+  const a = colorInfo(o.top.color).lch.l, b = colorInfo(o.bottom.color).lch.l;
+  if (Math.abs(a - b) >= 40) return `L’audace vient du contraste : ${the(o.top)} contre ${the(o.bottom)}.`;
+  if (o.list.some((g) => TYPES[g.type].slot === 'veste' && g.fit === 'ample') || o.top.fit !== o.bottom.fit) return 'L’audace vient des volumes, pas des couleurs.';
+  return null;
+}
+
 /** « Il te manque surtout un pantalon et des chaussures habillées. » */
 export function missingText(r: Request, allowed: Garment[]): string | null {
   const sheet = STYLES[r.style];

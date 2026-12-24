@@ -1,4 +1,4 @@
-import { useEffect } from 'preact/hooks';
+import { useEffect, useRef } from 'preact/hooks';
 import type { StyleId } from '../types';
 import { STYLE_IDS } from '../data/styles';
 import { closeDemo, closeToast, start, useStore, type Toast } from '../store/store';
@@ -23,10 +23,13 @@ function ToastBox({ t, high }: { t: Toast; high: boolean }) {
 export function App() {
   const s = useStore(), r = useRoute(), { update } = usePwa();
   const page = r[0] ?? 'matin';
-  useEffect(() => { scrollTo(0, 0); }, [r.slice(0, 2).join('/')]);
+  const shown = useRef(0);
+  useEffect(() => { shown.current = Date.now(); }, [s.toast?.id]);
+  // Un message ne suit pas d'une page à l'autre : il cacherait un bouton.
+  useEffect(() => { scrollTo(0, 0); if (s.toast && Date.now() - shown.current > 600) closeToast(s.toast.id); }, [r.slice(0, 2).join('/')]);
   if (s.loadError) return <main class="page"><div class="empty"><h1>L’app ne peut pas s’ouvrir</h1><p role="alert">{s.loadError}</p><button class="btn main" onClick={() => void start()}>Réessayer</button></div></main>;
   if (!s.ready) return <main class="page"><Waiting text="Ouverture" /></main>;
-  const banner = update && <div class="banner"><span>Une nouvelle version est prête.</span><button onClick={update}>Mettre à jour</button></div>;
+  const banner = update && <aside class="banner" aria-label="Mise à jour"><span>Une nouvelle version est prête.</span><button onClick={update}>Mettre à jour</button></aside>;
   if (!s.data.settings.onboarded) return <>{banner}<Onboarding /></>;
   const style = STYLE_IDS.includes(r[1] as StyleId) ? (r[1] as StyleId) : null;
   const tab = TAB_OF[page] ?? 'matin';
@@ -39,8 +42,8 @@ export function App() {
         {TABS.map(([id, l]) => <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => go(id)}><Icon n={id} /><span>{l}</span></button>)}</nav>
       <div class="view">
         {banner}
-        {s.demo && <div class="banner demo"><span>Exemple : rien n’est enregistré.</span><button onClick={() => void closeDemo().then(() => go('matin', true))}>Fermer</button></div>}
-        {s.saveError && <div class="banner err" role="alert"><span>{s.saveError}</span></div>}
+        {s.demo && <aside class="banner demo" aria-label="Exemple"><span>Exemple : rien n’est enregistré.</span><button onClick={() => void closeDemo().then(() => go('matin', true))}>Fermer</button></aside>}
+        {s.saveError && <aside class="banner err" aria-label="Alerte"><span role="alert">{s.saveError}</span></aside>}
         {view}
       </div>
       {s.toast && <ToastBox key={s.toast.id} t={s.toast} high={page === 'tenue'} />}
