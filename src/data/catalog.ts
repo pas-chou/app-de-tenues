@@ -1,4 +1,4 @@
-import type { Fit, Pattern, Slot, TypeId } from '../types';
+import type { Detail, Fit, Garment, Material, Pattern, Slot, TypeId } from '../types';
 
 export interface TypeInfo {
   label: string;
@@ -58,8 +58,10 @@ export const SLOTS: { id: Slot; label: string; types: TypeId[] }[] = (
 export const PATTERNS: Record<Pattern, { label: string; phrase: string; strength: number }> = {
   uni:        { label: 'Uni', phrase: '', strength: 0 },
   logo:       { label: 'Petit logo', phrase: 'à logo', strength: 0.25 },
-  raye:       { label: 'Rayures', phrase: 'à rayures', strength: 0.6 },
+  raye:       { label: 'Rayures fines', phrase: 'à rayures', strength: 0.6 },
+  rayelarge:  { label: 'Rayures larges', phrase: 'à larges rayures', strength: 0.75 },
   carreaux:   { label: 'Carreaux', phrase: 'à carreaux', strength: 0.9 },
+  jacquard:   { label: 'Jacquard', phrase: 'jacquard', strength: 0.8 },
   pois:       { label: 'Pois', phrase: 'à pois', strength: 0.7 },
   imprime:    { label: 'Grand dessin', phrase: 'imprimé', strength: 0.9 },
   fleuri:     { label: 'Fleurs', phrase: 'à fleurs', strength: 1 },
@@ -72,3 +74,33 @@ export const FIT_IDS = Object.keys(FITS) as Fit[];
 
 export const WARMTH_LABELS = ['Très léger', 'Léger', 'Moyen', 'Chaud', 'Très chaud'];
 export const DRESS_LABELS = ['Sport', 'Tous les jours', 'Soigné', 'Habillé', 'Très habillé'];
+
+export const MATERIALS: Record<Material, { label: string; /** Dans une phrase : « en coton ». */ phrase: string }> = {
+  coton: { label: 'Coton', phrase: 'coton' }, jean: { label: 'Jean', phrase: 'jean' }, maille: { label: 'Maille', phrase: 'maille' }, laine: { label: 'Laine', phrase: 'laine' },
+  cuir: { label: 'Cuir ou similicuir', phrase: 'façon cuir' }, velours: { label: 'Velours', phrase: 'velours' }, technique: { label: 'Technique', phrase: 'matière technique' }, autre: { label: 'Autre', phrase: '' },
+};
+export const MATERIAL_IDS = Object.keys(MATERIALS) as Material[];
+export const DETAILS: Record<Detail, string> = {
+  colrond: 'Col rond', colv: 'Col en V', colroule: 'Col roulé', demizip: 'Demi-zip', capuche: 'Capuche', gilet: 'Gilet', classique: 'Classique', rugby: 'Polo de rugby',
+  blouson: 'Blouson', surchemise: 'Surchemise', survetement: 'Veste de survêtement', coupevent: 'Coupe-vent', souple: 'Souple', structure: 'Structuré',
+  toile: 'Toile', cuir: 'Cuir', sport: 'Sport', marche: 'Marche', mocassin: 'Mocassins', lacets: 'À lacets', botte: 'Bottes hautes', basse: 'Bottines',
+};
+/** Les détails proposés pour chaque type. Un type absent n'a pas de question. */
+export const DETAILS_OF: Partial<Record<TypeId, Detail[]>> = {
+  sweat: ['capuche', 'colrond', 'demizip'], pull: ['colrond', 'colv', 'colroule', 'demizip', 'gilet'], polo: ['classique', 'rugby'],
+  veste: ['blouson', 'surchemise', 'survetement', 'coupevent'], blazer: ['souple', 'structure'],
+  baskets: ['toile', 'cuir', 'sport', 'marche'], habillees: ['mocassin', 'lacets'], bottines: ['basse', 'botte', 'marche'],
+};
+/** La matière si elle est connue. Un jean est en jean par définition ; « autre » ne dit rien. */
+export const materialOf = (g: Pick<Garment, 'type' | 'material'>): Material | null =>
+  g.material && g.material !== 'autre' ? g.material : !g.material && g.type === 'jean' ? 'jean' : null;
+
+/** Remet au propre un vêtement lu dans une ancienne sauvegarde ou une ancienne base, sans rien inventer. */
+export function tidyGarment(g: Garment): Garment {
+  const n = { ...g };
+  if (!PATTERN_IDS.includes(n.pattern)) n.pattern = 'uni';
+  if (!FIT_IDS.includes(n.fit)) n.fit = 'normale';
+  if (n.material && !MATERIAL_IDS.includes(n.material)) delete n.material;
+  if (n.detail && !DETAILS_OF[n.type]?.includes(n.detail)) delete n.detail;
+  return n;
+}

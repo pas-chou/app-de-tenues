@@ -8,3 +8,13 @@
 - [x] 6. Relecture exigeante (captures, 15 défauts, 24 tenues)
 - [x] 7. Finitions (200 vêtements, accessibilité)
 - [x] Bilan (`notes/BILAN.md`)
+
+## Astuces, tendances et « Refaire un look » (mission : `notes/PROMPT-TENDANCES.md`, branche `tendances`)
+
+- [x] 1. État de départ : 39 tests passent, 192 matins figés dans `tests/fixtures/depart.json`, dont les 24 tenues
+- [x] 2. Motif, matière et détail facultatifs, migration testée avec une vraie sauvegarde d'avant
+- [x] 3. Astuces et tendances dans le moteur
+- [ ] 4. Explications, « En ce moment », « Mieux connaître mes vêtements », réglages
+- [ ] 5. Refaire un look, mes inspirations
+- [ ] 6. Comparaison (`notes/COMPARAISON.md`)
+- [ ] 7. Guide (`notes/TENDANCES.md`), captures, site, bilan

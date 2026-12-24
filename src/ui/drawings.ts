@@ -208,6 +208,8 @@ function pattern(p: Pattern, c: Tone, w: number, h: number): string {
   const a = c.accent;
   switch (p) {
     case 'raye': return def(22, `<rect y="7" width="22" height="7" fill="${a}" opacity=".88"/>`);
+    case 'rayelarge': return def(56, `<rect y="14" width="56" height="26" fill="${a}" opacity=".9"/>`);
+    case 'jacquard': return def(40, `<path d="M0 6h40M0 34h40" stroke="${a}" stroke-width="2.4"/><path d="M20 10l8 10l-8 10l-8 -10z" fill="${a}" opacity=".9"/><path d="M0 14l5 6l-5 6zM40 14l-5 6l5 6z" fill="${a}" opacity=".7"/>`);
     case 'carreaux': return def(44, `<rect width="18" height="44" fill="${a}" opacity=".26"/><rect width="44" height="18" fill="${a}" opacity=".26"/><path d="M31 0V44M0 31H44" stroke="${a}" stroke-width="2.2" opacity=".55"/>`);
     case 'pois': return def(26, `<circle cx="7" cy="7" r="4" fill="${a}"/><circle cx="20" cy="20" r="4" fill="${a}"/>`);
     case 'fleuri': {

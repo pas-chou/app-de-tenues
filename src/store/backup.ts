@@ -1,11 +1,12 @@
-import type { Data, Garment, Photo } from '../types';
-import { TYPE_IDS } from '../data/catalog';
+import type { Data, Garment, Look, Photo } from '../types';
+import { TYPE_IDS, tidyGarment } from '../data/catalog';
 import { emptyData } from '../data/defaults';
-import { deletePhotos, getPhoto, putPhoto, replaceAll } from './db';
+import { deletePhotos, deletePics, getPhoto, getPic, putPhoto, putPic, replaceAll } from './db';
 import { newId, reload, saved } from './store';
 import { listZip, readEntry, ZipWriter, type Entry } from './zip';
 
-const APP = 'tenues', FORMAT = 1;
+// Format 2 : motifs en plus et looks. Les fichiers au format 1 se lisent toujours.
+const APP = 'tenues', FORMAT = 2;
 export class BackupError extends Error { override name = 'BackupError'; }
 const PARTS = [['original', 'original.jpg'], ['mask', 'masque.png'], ['cutout', 'detoure'], ['thumb', 'petit']] as const;
 
@@ -18,6 +19,10 @@ export async function makeBackup(data: Data, today: string): Promise<{ blob: Blo
     if (!p) continue;
     types[p.id] = p.cutoutType;
     for (const [k, file] of PARTS) z.add(`photos/${p.id}/${file}`, new Uint8Array(p[k]));
+  }
+  for (const l of data.looks) {
+    const p = l.pic ? await getPic(l.id) : undefined;
+    if (p) z.add(`looks/${l.id}.jpg`, new Uint8Array(p.jpeg));
   }
   // La météo en mémoire ne sert à rien dans une sauvegarde.
   const settings = { ...data.settings, weatherCache: null, manualWeather: null };
@@ -39,15 +44,16 @@ export async function readBackup(file: Blob): Promise<BackupInfo> {
   if (j.format > FORMAT) throw new BackupError('Cette sauvegarde vient d’une version plus récente. Mets d’abord l’app à jour.');
   const base = emptyData('2000-01-03');
   const list = <T>(v: T[] | undefined): T[] => (Array.isArray(v) ? v : []);
-  const garments = j.data.garments.filter((g) => typeof g?.id === 'string' && TYPE_IDS.includes(g.type) && /^#[0-9a-f]{6}$/i.test(g.color));
-  const data: Data = { settings: { ...base.settings, ...j.data.settings }, garments, worn: list(j.data.worn), votes: list(j.data.votes), layouts: list(j.data.layouts) };
+  const garments = j.data.garments.filter((g) => typeof g?.id === 'string' && TYPE_IDS.includes(g.type) && /^#[0-9a-f]{6}$/i.test(g.color)).map(tidyGarment);
+  const looks = list(j.data.looks).filter((l) => typeof l?.id === 'string' && Array.isArray(l.pieces) && l.pieces.every((p) => TYPE_IDS.includes(p?.type) && /^#[0-9a-f]{6}$/i.test(p.color)));
+  const data: Data = { settings: { ...base.settings, ...j.data.settings }, garments, worn: list(j.data.worn), votes: list(j.data.votes), layouts: list(j.data.layouts), looks };
   return { at: j.at, data, photos: garments.filter((g) => g.photoId && entries.has(`photos/${g.photoId}/detoure`)).length, file, entries, types: j.types ?? {} };
 }
 
 /** Écrit d'abord les photos sous un nouveau nom, puis remplace tout d'un coup. En cas d'échec, rien n'a changé. */
 export async function restoreBackup(b: BackupInfo, current: Data): Promise<void> {
   await saved();
-  const added: string[] = [];
+  const added: string[] = [], pics: string[] = [];
   try {
     const garments: Garment[] = [];
     for (const g of b.data.garments) {
@@ -57,8 +63,15 @@ export async function restoreBackup(b: BackupInfo, current: Data): Promise<void>
       added.push(id); await putPhoto(p);
       garments.push({ ...g, photoId: id });
     }
-    await replaceAll({ ...b.data, garments, settings: { ...b.data.settings, onboarded: true, lastBackupAt: b.at } });
-  } catch (e) { await deletePhotos(added).catch(() => {}); throw e; }
+    const looks: Look[] = [];
+    for (const l of b.data.looks) {
+      const e = l.pic ? b.entries.get(`looks/${l.id}.jpg`) : undefined, id = newId();
+      if (e) { const jpeg = await readEntry(b.file, e); pics.push(id); await putPic({ id, jpeg }); }
+      looks.push({ ...l, id, pic: !!e });
+    }
+    await replaceAll({ ...b.data, garments, looks, settings: { ...b.data.settings, onboarded: true, lastBackupAt: b.at } });
+  } catch (e) { await deletePhotos(added).catch(() => {}); await deletePics(pics).catch(() => {}); throw e; }
   await deletePhotos(current.garments.flatMap((g) => (g.photoId ? [g.photoId] : []))).catch(() => {});
+  await deletePics(current.looks.map((l) => l.id)).catch(() => {});
   await reload();
 }

@@ -1,5 +1,6 @@
 import { openDB, type DBSchema, type IDBPDatabase, type IDBPTransaction, type StoreNames } from 'idb';
-import type { Data, Garment, OutfitLayout, Photo, Settings, Vote, Worn } from '../types';
+import type { Data, Garment, Look, LookPic, OutfitLayout, Photo, Settings, Vote, Worn } from '../types';
+import { tidyGarment } from '../data/catalog';
 import { emptyData } from '../data/defaults';
 
 interface Schema extends DBSchema {
@@ -8,6 +9,8 @@ interface Schema extends DBSchema {
   worn: { key: string; value: Worn };
   votes: { key: string; value: Vote };
   layouts: { key: string; value: OutfitLayout };
+  looks: { key: string; value: Look };
+  lookpics: { key: string; value: LookPic };
   kv: { key: string; value: Settings };
 }
 type DB = IDBPDatabase<Schema>;
@@ -26,6 +29,13 @@ export const MIGRATIONS: Upgrade[] = [
     db.createObjectStore('layouts', { keyPath: 'key' });
     db.createObjectStore('kv');
   },
+  // 2. Motif, matière et détail facultatifs, plus « Refaire un look ». Les vêtements gardent tout ce qu'ils avaient.
+  async (db, tx) => {
+    db.createObjectStore('looks', { keyPath: 'id' });
+    db.createObjectStore('lookpics', { keyPath: 'id' });
+    const st = tx.objectStore('garments') as unknown as { getAll(): Promise<Garment[]>; put(g: Garment): Promise<unknown> };
+    for (const g of await st.getAll()) await st.put(tidyGarment(g));
+  },
 ];
 export const DB_VERSION = MIGRATIONS.length;
 
@@ -41,13 +51,13 @@ export function db(name = 'tenues'): Promise<DB> {
 
 export async function loadAll(today: string): Promise<Data> {
   const d = await db();
-  const tx = d.transaction(['garments', 'worn', 'votes', 'layouts', 'kv']);
-  const [settings, garments, worn, votes, layouts] = await Promise.all([
+  const tx = d.transaction(['garments', 'worn', 'votes', 'layouts', 'looks', 'kv']);
+  const [settings, garments, worn, votes, layouts, looks] = await Promise.all([
     tx.objectStore('kv').get('settings'), tx.objectStore('garments').getAll(), tx.objectStore('worn').getAll(),
-    tx.objectStore('votes').getAll(), tx.objectStore('layouts').getAll(),
+    tx.objectStore('votes').getAll(), tx.objectStore('layouts').getAll(), tx.objectStore('looks').getAll(),
   ]);
   const base = emptyData(today);
-  return { settings: { ...base.settings, ...settings }, garments, worn, votes, layouts };
+  return { settings: { ...base.settings, ...settings }, garments, worn, votes, layouts, looks };
 }
 
 /** Un changement : null veut dire « enlever ». */
@@ -57,8 +67,9 @@ export interface Change {
   worn?: Record<string, Worn | null>;
   votes?: Record<string, Vote | null>;
   layouts?: Record<string, OutfitLayout | null>;
+  looks?: Record<string, Look | null>;
 }
-const STORES = ['garments', 'worn', 'votes', 'layouts'] as const;
+const STORES = ['garments', 'worn', 'votes', 'layouts', 'looks'] as const;
 
 export async function saveChange(c: Change, settings: Settings): Promise<void> {
   const d = await db();
@@ -77,6 +88,14 @@ export const getPhoto = async (id: string) => (await db()).get('photos', id);
 export const photoIds = async () => (await db()).getAllKeys('photos');
 export const deletePhotos = async (ids: string[]) => {
   const tx = (await db()).transaction('photos', 'readwrite');
+  await Promise.all([...ids.map((i) => tx.store.delete(i)), tx.done]);
+};
+
+export const putPic = async (p: LookPic) => { await (await db()).put('lookpics', p); };
+export const getPic = async (id: string) => (await db()).get('lookpics', id);
+export const picIds = async () => (await db()).getAllKeys('lookpics');
+export const deletePics = async (ids: string[]) => {
+  const tx = (await db()).transaction('lookpics', 'readwrite');
   await Promise.all([...ids.map((i) => tx.store.delete(i)), tx.done]);
 };
 

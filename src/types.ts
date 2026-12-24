@@ -12,7 +12,13 @@ export type TypeId =
 /** Place du vêtement dans une tenue. */
 export type Slot = 'haut' | 'maille' | 'veste' | 'bas' | 'robe' | 'chaussures' | 'chapeau' | 'echarpe';
 
-export type Pattern = 'uni' | 'raye' | 'carreaux' | 'logo' | 'imprime' | 'pois' | 'fleuri' | 'camouflage';
+export type Pattern = 'uni' | 'raye' | 'rayelarge' | 'carreaux' | 'jacquard' | 'logo' | 'imprime' | 'pois' | 'fleuri' | 'camouflage';
+export type Material = 'coton' | 'jean' | 'maille' | 'laine' | 'cuir' | 'velours' | 'technique' | 'autre';
+export type Detail =
+  | 'colrond' | 'colv' | 'colroule' | 'demizip' | 'capuche' | 'gilet' | 'classique' | 'rugby'
+  | 'blouson' | 'surchemise' | 'survetement' | 'coupevent' | 'souple' | 'structure'
+  | 'toile' | 'cuir' | 'sport' | 'marche' | 'mocassin' | 'lacets' | 'botte' | 'basse';
+export type Question = 'motif' | 'matiere' | 'detail';
 export type Fit = 'ample' | 'normale' | 'pres';
 
 export type StyleId =
@@ -45,6 +51,13 @@ export interface Garment {
   /** Largeur divisée par hauteur de la photo détourée. */
   aspect: number | null;
   createdAt: number;
+  // Tout ce qui suit est facultatif. Absent = l'app ne sait pas, et ne devine pas.
+  /** Vrai quand « uni » a été confirmé à la main. */
+  patternKnown?: boolean;
+  material?: Material;
+  detail?: Detail;
+  /** Questions auxquelles la réponse a été « Je ne sais pas » : on ne les repose pas. */
+  skipped?: Question[];
 }
 
 export interface Photo {
@@ -76,7 +89,15 @@ export interface Vote {
   style: StyleId;
   ids: string[];
   value: 1 | -1;
+  /** Astuces et tendances que la tenue utilisait. */
+  rules?: string[];
 }
+
+export interface LookPiece { type: TypeId; color: string; fit?: Fit; pattern?: Pattern; material?: Material }
+/** Une tenue vue ailleurs, décrite à la main. */
+export interface Look { id: string; at: number; style: StyleId | null; pieces: LookPiece[]; /** Une capture est gardée avec ce look. */ pic: boolean }
+/** La capture réduite. Elle ne quitte jamais l'appareil. */
+export interface LookPic { id: string; jpeg: ArrayBuffer }
 
 export type OuterMode = 'cote' | 'dessus' | 'cachee';
 export interface PiecePos { dx: number; dy: number; rot: number }
@@ -121,6 +142,13 @@ export interface Settings {
   firstUseAt: number;
   backupSnoozedAt: number | null;
   photoTipSeen: boolean;
+  trends: 'aucune' | 'peu' | 'plus';
+  /** Astuces et tendances coupées à la main. */
+  rulesOff: string[];
+  /** Les inspirations comptent-elles dans les goûts ? null = pas encore demandé. */
+  looksTaste: boolean | null;
+  /** Le message « toutes les tendances sont passées » a été lu. */
+  trendsOverSeen: boolean;
 }
 
 export interface Data {
@@ -129,4 +157,5 @@ export interface Data {
   worn: Worn[];
   votes: Vote[];
   layouts: OutfitLayout[];
+  looks: Look[];
 }
