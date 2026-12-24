@@ -9,15 +9,13 @@
 **2. Pas testé** : un vrai iPhone, de vraies photos de vêtements (seulement des photos fabriquées), GitHub Pages.
 
 **3. Bloqué ou faible**
-- Rien n'est sur GitHub : aucun dépôt n'existait, et je n'en crée pas un public sans ton accord.
 - Une chaussure claire sur un drap clair se détoure mal (88 %) : prends un fond qui contraste, ou corrige au pinceau.
 - Les conseils sont des règles simples, corrects mais sans surprise. Le style sportif est faible sans jogging ni short propre.
 
 **4. Sur l'iPhone**
-1. Crée un dépôt public vide sur GitHub et envoies-y `main` et `construction-app`.
-2. Fusionne `construction-app` dans `main`.
-3. Settings > Pages > Deploy from a branch > `main` > `/docs` > Save, puis attends quelques minutes.
-4. Ouvre l'adresse dans Safari, puis Partager > Sur l'écran d'accueil.
-5. **Ouvre l'app depuis l'écran d'accueil avant d'ajouter tes vêtements** : ses données sont séparées de Safari.
+1. Sur GitHub, fusionne `construction-app` dans `main` (page Compare du dépôt).
+2. Settings > Pages > Deploy from a branch > `main` > `/docs` > Save, puis attends quelques minutes.
+3. Ouvre l'adresse dans Safari, puis Partager > Sur l'écran d'accueil.
+4. **Ouvre l'app depuis l'écran d'accueil avant d'ajouter tes vêtements** : ses données sont séparées de Safari.
 
 **5. À essayer d'abord** : l'exemple rempli ; un t-shirt en photo ; tes 5 vêtements préférés ; le calendrier des maisons ; une sauvegarde.

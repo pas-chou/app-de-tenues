@@ -1,6 +1,6 @@
 # Décisions prises seul
 
-- **Dépôt local, sans envoi sur GitHub.** Aucun dépôt n'existait pour cette app, et créer un dépôt public demande ton accord.
+- **Dépôt créé seulement après accord**, car il est public.
 - **Auteur des commits neutre** (« App de tenues »), car le dépôt sera public.
 - **Preact et idb seulement**, plus onnxruntime-web pour le détourage : l'app reste légère.
 - **TypeScript 6 au lieu de 7** : la version 7 plante sur ce PC quand le chemin du dossier est très long.
