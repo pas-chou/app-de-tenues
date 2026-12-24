@@ -53,7 +53,7 @@ export const ASTUCES: Astuce[] = [
   },
   {
     id: 'contre-emploi', nom: 'La chaussure à contre-emploi', styles: sauf('chic'), tenues: ['travaillee', 'osee'], bonus: 0.04,
-    explication: 'Des chaussures un peu plus simples, ou un peu plus habillées, que le reste : la tenue paraît moins sage. Jamais plus de deux crans d’écart.',
+    explication: 'Des chaussures un peu plus simples, ou un peu plus habillées, que le reste : la tenue paraît moins sage. Jamais plus de deux crans d’écart.',
     voir({ list, bottom, get, place }) {
       const shoes = get('chaussures');
       if (!shoes || place(shoes) < 0.55 || !['baskets', 'habillees'].includes(shoes.type)) return null;
@@ -64,7 +64,7 @@ export const ASTUCES: Astuce[] = [
       if (gap < 0 ? bottom.dress < 3 || rest.some((g) => g.dress < 2) || rest.filter((g) => g.dress >= 3).length < 2 : rest.some((g) => g.dress > 3)) return null;
       return gap < 0 ? `${cap(mine(shoes))} détendent des vêtements plus habillés.` : `${cap(mine(shoes))} relèvent des vêtements tout simples.`;
     },
-    sources: [{ nom: 'Who What Wear, idée d’Allison Bornstein', date: '2023', url: 'https://www.whowhatwear.com/wrong-shoe-theory' }],
+    sources: [{ nom: 'Who What Wear', date: '2023', url: 'https://www.whowhatwear.com/wrong-shoe-theory' }],
   },
   {
     id: 'rouge', nom: 'La touche de rouge', styles: sauf('sombre'), tenues: ['sure', 'travaillee', 'osee'], bonus: 0.06,
@@ -75,17 +75,17 @@ export const ASTUCES: Astuce[] = [
       if (loud.length !== 1 || !g || !['chapeau', 'echarpe', 'chaussures'].includes(slot(g)) || colorInfo(g.color).name !== 'rouge' || !vif(g)) return null;
       return `${cap(mine(g))} : une seule touche vive, sur des couleurs calmes.`;
     },
-    sources: [{ nom: 'Who What Wear, idée de Taylor Migliazzo Simon', date: '30 août 2024', url: 'https://www.whowhatwear.com/fashion/trends/unexpected-red-theory-fashion' }],
+    sources: [{ nom: 'Who What Wear', date: '30 août 2024', url: 'https://www.whowhatwear.com/fashion/trends/unexpected-red-theory-fashion' }],
   },
   {
     id: 'volumes', nom: 'Large avec près du corps', styles: STYLE_IDS, tenues: ['sure', 'travaillee', 'osee'], bonus: 0.04,
-    explication: 'Une pièce ample et une pièce ajustée : chacune met l’autre en valeur.',
+    explication: 'Une pièce ample et une pièce ajustée : chacune met l’autre en valeur.',
     voir({ top, bottom, accord }) {
       if (top === bottom || accord(top) < 0.6 || accord(bottom) < 0.6) return null;
       const big = [top, bottom].find((g) => g.fit === 'ample'), slim = [top, bottom].find((g) => g.fit === 'pres');
       return big && slim ? `${cap(mine(big))} : du volume ${big === top ? 'en haut' : 'en bas'}, et ${mine(slim)} près du corps pour l’équilibrer.` : null;
     },
-    sources: [{ nom: 'AOL, d’après Amy Smilovic', date: 'sans date', url: 'https://www.aol.com/big-slim-skin-principle-key-143639924.html' }],
+    sources: [{ nom: 'AOL', date: 'sans date', url: 'https://www.aol.com/big-slim-skin-principle-key-143639924.html' }],
   },
   {
     id: 'ton-sur-ton', nom: 'Ton sur ton, matières différentes', styles: ['minimaliste', 'chic', 'sombre'], tenues: ['travaillee', 'osee'], bonus: 0.05,

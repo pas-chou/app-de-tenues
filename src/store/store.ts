@@ -6,6 +6,7 @@ import { dayOf } from '../logic/dates';
 import { snap, unwear, wash, wearOnce } from '../logic/laundry';
 import { houseOn } from '../logic/houses';
 import { weatherFor } from '../logic/weather';
+import { downsOf, RULE_NAMES, STOP } from '../engine/regles';
 import { deletePhotos, deletePics, loadAll, photoIds, picIds, saveChange, type Change } from './db';
 
 export interface Toast { id: number; text: string; undo: (() => void) | null; action?: { label: string; run: () => void } }
@@ -166,7 +167,12 @@ export function vote(ids: string[], style: StyleId, value: 1 | -1, rules: string
   const id = `${state.today}|${[...ids].sort().join('+')}`;
   const had = state.data.votes.find((v) => v.id === id);
   if (had?.value === value) apply({ votes: { [id]: null } });
-  else apply({ votes: { [id]: { id, date: state.today, style, ids, value, ...(rules.length ? { rules } : {}) } } }, value > 0 ? 'Noté : ces associations reviendront plus souvent' : 'Noté : ces associations reviendront moins');
+  else {
+    const v = { id, date: state.today, style, ids, value, ...(rules.length ? { rules } : {}) };
+    const next = [...state.data.votes.filter((x) => x.id !== id), v];
+    const stopped = value < 0 ? rules.map((r) => (downsOf(next, r) === STOP ? RULE_NAMES.get(r) : null)).find(Boolean) : null;
+    apply({ votes: { [id]: v } }, value > 0 ? 'Noté : ces associations reviendront plus souvent' : stopped ? `Noté. L’app n’utilisera plus « ${stopped} ». Tu peux la reprendre dans les réglages.` : 'Noté : ces associations reviendront moins');
+  }
 }
 export function setHouseToday(h: HouseId): void {
   const s = state.data.settings;

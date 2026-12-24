@@ -47,6 +47,7 @@ export function inSeason(t: Pick<Tendance, 'saison'>, date: string): boolean {
 /** Pouces bas reçus par des tenues qui utilisaient cette règle. */
 export const downsOf = (votes: Vote[], id: string): number => votes.filter((v) => v.value < 0 && v.rules?.includes(id)).length;
 export const STOP = 3;
+export const RULE_NAMES = new Map<string, string>([...ASTUCES, TROP, ...TENDANCES].map((r) => [r.id, r.nom]));
 export const weightOf = (votes: Vote[], id: string): number => [1, 0.7, 0.4][downsOf(votes, id)] ?? 0;
 
 export function reglesFor(r: { style: StyleId; date: string; weather: Weather; votes: Vote[]; settings: Partial<Pick<Settings, 'trends' | 'rulesOff' | 'looksTaste'>>; looks?: Look[] }): Regles {

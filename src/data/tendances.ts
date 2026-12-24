@@ -60,7 +60,7 @@ const S = {
   lejma: { nom: 'Lejma', date: '7 octobre 2026', url: 'https://www.lejma.fr/2026/10/07/automne-hiver-2026-2027-les-tendances-mode-a-suivre-entre-grand-retour-du-cuir-couleurs-franches/' },
   violet: { nom: 'Pinterest Predicts 2027', date: 'décembre 2026', url: 'https://business.pinterest.com/pinterest-predicts/2027/royalberry/' },
   www: { nom: 'Who What Wear', date: '18 septembre 2026', url: 'https://www.whowhatwear.com/fashion/trends/gen-z-fall-2026-trends' },
-  zip: { nom: 'Wikipédia, mouvement « quarter-zip »', date: 'novembre 2025', url: 'https://en.wikipedia.org/wiki/Quarter-zip_movement' },
+  zip: { nom: 'Wikipédia, mouvement « quarter-zip »', date: 'novembre 2025', url: 'https://en.wikipedia.org/wiki/Quarter-zip_movement' },
   lyst: { nom: 'Index Lyst, par FashionUnited', date: '28 octobre 2026', url: 'https://fashionunited.com/news/fashion/prada-is-back-on-top-dethroning-chanel-in-lysts-q3-2026-index/2026102875415' },
   essembl: { nom: 'Essembl', date: '19 décembre 2026', url: 'https://essembl.com/guides/mens-winter-fashion-trends' },
   hm: { nom: 'H&M, page tendances', date: '2026, sans date précise', url: 'https://www2.hm.com/en_us/editorial/inspiration/men-autumn-trends.html' },
@@ -69,7 +69,7 @@ const S = {
 export const TENDANCES: Tendance[] = [
   {
     id: 'rando', nom: 'Preppy de randonnée', styles: ['preppy', 'vintage', 'decontracte'], fin: '2027-12-31', sources: [S.rando],
-    explication: 'Le campus part en montagne : on mélange une pièce sage et une pièce de marche. Deux suffisent.',
+    explication: 'Le campus part en montagne : on mélange une pièce sage et une pièce de marche. Deux suffisent.',
     phrase: 'Avec {0} et {1}, la tenue mélange le campus et la montagne.',
     pieces: [{ types: ['polo'], details: ['rugby'] }, { types: ['tshirt', 'polo', 'sweat', 'pull'], motifs: ['rayelarge'] }, { types: ['pull'], motifs: ['jacquard'] }, { types: ['bottines', 'baskets'], details: ['marche'] }, { types: ['veste'], matieres: ['technique'] }], minimum: 2,
   },
@@ -82,19 +82,19 @@ export const TENDANCES: Tendance[] = [
   {
     id: 'rouge-violet', nom: 'Rouge et violet ensemble', styles: ['streetwear', 'vintage'], osee: true, fin: '2027-12-31', sources: [S.violet],
     explication: 'Deux couleurs fortes qu’on n’ose pas marier d’habitude. Tout le reste est neutre.',
-    phrase: '{0} avec {1} : le mélange surprend, et le reste neutre le calme.',
+    phrase: '{0} avec {1} : le mélange surprend, et le reste neutre le calme.',
     pieces: [{ familles: ['rouge'] }, { familles: ['violet'] }], reste: 'neutre',
   },
   {
     id: 'franches', nom: 'Deux couleurs franches', styles: ['streetwear', 'sportif'], osee: true, fin: '2027-06-30', sources: [S.www],
     explication: 'Deux couleurs vives dans la même tenue, sur une base neutre.',
-    phrase: '{0} avec {1} : deux couleurs vives, posées sur du neutre.',
+    phrase: '{0} avec {1} : deux couleurs vives, posées sur du neutre.',
     pieces: [{ couleurs: ['rouge', 'violet', 'turquoise', 'bleu'] }, { couleurs: ['rouge', 'violet', 'turquoise', 'bleu'] }], accord: 'differentes', reste: 'neutre',
   },
   {
     id: 'col-zippe', force: 0.5, nom: 'Pull à col zippé', styles: ['minimaliste', 'preppy', 'chic', 'decontracte'], saison: 'froid', fin: '2027-06-30', sources: [S.www, S.zip],
     explication: 'Un pull à demi-zip de couleur calme, sur un t-shirt, avec un jean ou un pantalon.',
-    phrase: '{0} sur un t-shirt : plus net qu’un sweat, plus simple qu’une chemise.',
+    phrase: '{0} sur un t-shirt : plus net qu’un sweat, plus simple qu’une chemise.',
     pieces: [{ types: ['pull'], details: ['demizip'], familles: ['noir', 'gris', 'blanc', 'beige', 'marron', 'marine', 'kaki'] }, { types: ['tshirt'] }, { types: ['jean', 'pantalon'] }],
   },
   {
@@ -106,14 +106,14 @@ export const TENDANCES: Tendance[] = [
   {
     id: 'marron-creme', force: 0.5, nom: 'Marron, crème et gris', styles: ['minimaliste', 'chic', 'vintage', 'preppy'], saison: 'froid', fin: '2027-03-31', sources: [S.essembl, S.hm],
     explication: 'Du marron ou du camel avec de l’écru, du beige, du gris foncé ou du bleu marine, et aucune autre couleur.',
-    phrase: '{0} avec {1} : des tons chauds et calmes, sans aucune autre couleur.',
+    phrase: '{0} avec {1} : des tons chauds et calmes, sans aucune autre couleur.',
     pieces: [{ couleurs: ['marron', 'camel'], types: ['tshirt', 'polo', 'chemise', 'sweat', 'pull', 'veste', 'blazer', 'manteau', 'pantalon', 'jupe'] }, { couleurs: ['écru', 'beige', 'gris foncé'], types: ['tshirt', 'polo', 'chemise', 'sweat', 'pull', 'veste', 'blazer', 'manteau', 'pantalon', 'jupe'] }],
     seulement: ['marron', 'camel', 'écru', 'beige', 'gris foncé', 'bleu marine'],
   },
   {
     id: 'bordeaux', force: 0.5, nom: 'Bordeaux sous un manteau', styles: ['chic', 'preppy'], saison: 'froid', fin: '2027-03-31', sources: [S.essembl],
     explication: 'Une pièce bordeaux sous un manteau gris, marine ou camel.',
-    phrase: '{0} se voit sous {1} : la couleur reste discrète.',
+    phrase: '{0} se voit sous {1} : la couleur reste discrète.',
     pieces: [{ types: ['tshirt', 'polo', 'chemise', 'pull'], familles: ['bordeaux'] }, { types: ['manteau'], couleurs: ['gris', 'gris foncé', 'gris clair', 'bleu marine', 'camel'] }],
   },
   {
@@ -125,7 +125,7 @@ export const TENDANCES: Tendance[] = [
   {
     id: 'tailleur', force: 0.5, nom: 'Tailleur souple', styles: ['chic', 'minimaliste'], fin: '2027-06-30', sources: [S.hm],
     explication: 'Une veste souple et un pantalon large, avec un haut près du corps et des mocassins ou des baskets en cuir.',
-    phrase: '{0} souple et {1} large : habillé, mais à l’aise.',
+    phrase: '{0} souple et {1} large : habillé, mais à l’aise.',
     pieces: [{ types: ['blazer'], details: ['souple'] }, { types: ['pantalon'], coupes: ['ample'] }, { types: ['tshirt', 'polo', 'chemise', 'pull'], coupes: ['pres'] }, { types: ['habillees', 'baskets'], details: ['mocassin', 'cuir'] }],
   },
   {
@@ -138,13 +138,13 @@ export const TENDANCES: Tendance[] = [
     // La source parle d'un jean ample. L'app ne le demande pas : les sources se contredisent sur la largeur des jeans.
     id: 'cuir', nom: 'Cuir et capuche', styles: ['streetwear', 'vintage', 'sombre'], saison: 'froid', fin: '2027-03-31', sources: [S.lejma, S.hm],
     explication: 'Une veste en cuir ou similicuir, noire ou marron, sur un sweat à capuche, avec un jean. La largeur du jean ne compte pas.',
-    phrase: 'La capuche adoucit {0} : le cuir paraît moins strict.',
+    phrase: 'La capuche adoucit {0} : le cuir paraît moins strict.',
     pieces: [{ types: ['veste'], matieres: ['cuir'], familles: ['noir', 'marron'] }, { types: ['sweat'], details: ['capuche'] }, { types: ['jean'] }],
   },
   {
     id: 'motifs', nom: 'Deux motifs ensemble', styles: ['vintage', 'streetwear'], osee: true, fin: '2027-12-31', sources: [S.fu],
-    explication: 'Un grand motif et un petit, dans la même famille de couleur. C’est la seule exception à « un seul motif fort ».',
-    phrase: '{0} avec {1} : deux motifs qui vont ensemble grâce à leur couleur commune.',
+    explication: 'Un grand motif et un petit, dans la même famille de couleur. C’est la seule exception à « un seul motif fort ».',
+    phrase: '{0} avec {1} : deux motifs qui vont ensemble grâce à leur couleur commune.',
     pieces: [{ motifs: ['rayelarge', 'carreaux', 'imprime', 'jacquard', 'camouflage'] }, { motifs: ['raye', 'pois', 'fleuri'] }], accord: 'memes', reste: 'uni',
   },
 ];

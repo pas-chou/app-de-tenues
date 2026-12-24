@@ -1,0 +1,34 @@
+// Explications, réglages des règles, « En ce moment », « Mieux connaître », et la fin des tendances (dates truquées).
+import { serve, browser, page, goto, demo, check, PHONE } from './lib.mjs';
+const s = await serve(), b = await browser(), errors = [];
+const at = async (date) => { const p = await page(b, PHONE, 'about:blank', errors); await p.clock.setFixedTime(new Date(`${date}T09:00:00`)); await p.goto(s.url); await demo(p); return p; };
+const p = await at('2026-12-28'), STYLES = ['decontracte', 'streetwear', 'chic', 'minimaliste', 'preppy', 'vintage', 'sportif', 'sombre'];
+const why = async (q) => { const x = q.getByRole('button', { name: /^Pourquoi/ }); if (!await x.count()) return []; await x.click(); await q.locator('.why-s h3').first().waitFor(); const t = await q.locator('.why-s h3').allInnerTexts(); check(await q.locator('.why-s a[href^="https://"]').count() >= t.length, `« ${t.join(' », « ')} » : chaque règle a sa source`); await q.keyboard.press('Escape'); await q.locator('dialog').waitFor({ state: 'detached' }); return t; };
+const seen = [];
+for (const st of ['chic', 'minimaliste', 'vintage', 'preppy']) for (const n of [0, 1, 2]) { await goto(p, `matin/${st}`); await p.locator('.outfit').nth(n).click(); await p.locator('.why p').first().waitFor(); const t = await why(p); if (t.length) seen.push({ h: await p.evaluate(() => location.hash.slice(2)), t }); }
+check(seen.length >= 4, 'des tenues expliquent leur astuce', `${seen.length} sur 12`);
+// Trois pouces bas sur la même règle.
+// Un pouce bas change les propositions : on parcourt les styles jusqu'à ce qu'une règle en ait reçu trois.
+const count = {}, done = new Set(); let name = '';
+hunt: for (const [maison, temps] of [['Maison 1', 'Froid'], ['Maison 1', 'Doux'], ['Maison 1', 'Chaud'], ['Maison 2', 'Froid'], ['Maison 2', 'Doux'], ['Maison 2', 'Chaud']]) { await goto(p, 'matin'); if (!(await p.locator('.pill').first().innerText()).includes(maison)) { await p.locator('.pill').first().click(); await p.locator('dialog').getByRole('button', { name: maison }).first().click(); await p.keyboard.press('Escape'); await p.locator('dialog').waitFor({ state: 'detached' }); } await p.locator('.pill').nth(1).click(); await p.getByRole('button', { name: temps, exact: true }).click(); await p.keyboard.press('Escape'); await p.locator('dialog').waitFor({ state: 'detached' }); for (let r = 0; r < 1; r++) for (const st of STYLES) for (const n of [1, 2]) {
+  await goto(p, `matin/${st}`); for (let k = 0; k < r; k++) { const m = p.getByRole('button', { name: 'Trois autres' }); if (await m.count()) await m.click(); await p.waitForTimeout(40); }
+  if (await p.locator('.outfit').count() <= n) continue; await p.locator('.outfit').nth(n).click(); await p.locator('.why p').first().waitFor();
+  const h = await p.evaluate(() => location.hash), x = p.getByRole('button', { name: /^Pourquoi/ }); if (done.has(h) || !await x.count()) continue; done.add(h);
+  await x.click(); await p.locator('.why-s h3').first().waitFor(); const t = await p.locator('.why-s h3').allInnerTexts(); await p.keyboard.press('Escape'); await p.locator('dialog').waitFor({ state: 'detached' });
+  await p.getByRole('button', { name: 'Je n’aime pas' }).click(); await p.waitForTimeout(80); for (const q of t) if ((count[q] = (count[q] ?? 0) + 1) === 3) { name = q; break hunt; }
+} }
+check(!!name, `trois pouces bas sur « ${name} »`, JSON.stringify(count));
+check(await p.locator('.toast').innerText().then((t) => t.includes(name)), 'l’app prévient que la règle s’arrête'); check(await p.getByRole('button', { name: /^Pourquoi/ }).count() === 1, 'l’explication reste visible après le pouce');
+await goto(p, 'plus/tendances'); const sw = p.getByRole('switch', { name, exact: true }); check(await sw.getAttribute('aria-checked') === 'false' && await p.getByText('Arrêtée après trois pouces bas').count() >= 1, 'les réglages disent qu’elle est arrêtée');
+await sw.click(); check(await sw.getAttribute('aria-checked') === 'true', 'elle peut être reprise'); await sw.click(); check(await p.getByText('Coupée', { exact: true }).count() >= 1, 'chaque règle se coupe à la main'); await sw.click();
+await p.getByRole('button', { name: 'Aucune' }).click(); check(await p.getByText('toutes coupées par le réglage').isVisible(), 'réglage Aucune'); await goto(p, 'moment'); await p.getByText('Les tendances sont coupées').waitFor(); await goto(p, 'plus/tendances'); await p.getByRole('button', { name: 'Plus', exact: true }).click();
+await goto(p, 'moment'); await p.locator('.idea').first().waitFor(); check(true, 'En ce moment', `${await p.locator('.idea').count()} tendances faisables`); check(!/achet|acheter|boutique|manque/i.test(await p.locator('main').innerText()), 'rien ne pousse à acheter'); await p.locator('.idea-lay').first().click(); await p.locator('.stage').waitFor(); check(true, 'une tendance ouvre sa tenue');
+// Mieux connaître : réponse, « je ne sais pas », retour en arrière, arrêt.
+await goto(p, 'connaitre'); const q1 = await p.locator('.know-q h2').innerText(), g1 = await p.locator('.know-q .hint').innerText(); await p.locator('.answers .btn').first().click(); await p.waitForTimeout(80); check(await p.locator('.know-q h2').innerText() + await p.locator('.know-q .hint').innerText() !== q1 + g1, 'une réponse passe à la suite');
+await p.getByRole('button', { name: 'Question d’avant' }).click(); check(await p.locator('.know-q h2').innerText() === q1, 'on peut revenir'); await p.getByRole('button', { name: 'Je ne sais pas' }).click(); await p.getByRole('button', { name: 'Arrêter là' }).click(); await p.waitForTimeout(150); check(!await p.evaluate(() => location.hash.includes('connaitre')), 'on peut s’arrêter');
+await goto(p, 'connaitre'); check(await p.locator('.know-q h2').innerText() + await p.locator('.know-q .hint').innerText() !== q1 + g1, 'la question passée n’est pas reposée'); let n = 0; while (n < 200 && await p.locator('.know-q').count()) { await p.getByRole('button', { name: 'Je ne sais pas' }).click(); n++; } check(await p.getByText('C’est tout, merci').isVisible(), 'la fin est atteinte', `${n} questions`);
+await goto(p, 'matin/chic'); check(await p.locator('.outfit').count() === 3, 'tout passé : trois tenues quand même');
+// Dans deux ans.
+const z = await at('2029-01-15'); await goto(z, 'plus'); check(await z.getByText('sont toutes passées').count() === 1, 'toutes finies : un message dans les réglages'); await z.getByRole('button', { name: 'Compris' }).click(); check(await z.getByText('sont toutes passées').count() === 0, 'il ne revient pas');
+await goto(z, 'moment'); await z.getByText('Plus de tendance en cours').waitFor(); await goto(z, 'matin/streetwear'); check(await z.locator('.outfit').count() === 3, 'dans deux ans, les tenues continuent');
+check(!errors.length, 'aucune erreur', errors.join(' | ')); await b.close(); s.close();

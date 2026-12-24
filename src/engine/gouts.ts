@@ -26,9 +26,9 @@ export function summarize(looks: Look[]): Summary | null {
 export function summaryLines(s: Summary): string[] {
   const low = (x: string) => x.toLowerCase();
   return [
-    s.couleurs.length ? `Couleurs : ${s.couleurs.map((c) => low(FAMILIES.find((f) => f.id === c)!.label)).join(', ')}` : '',
-    s.pieces.length ? `Pièces : ${s.pieces.map((t) => low(TYPES[t].plural)).join(', ')}` : '',
-    s.coupes.length ? `Coupe : ${s.coupes.map((c) => low(FITS[c])).join(', ')}` : '',
+    s.couleurs.length ? `Couleurs : ${s.couleurs.map((c) => low(FAMILIES.find((f) => f.id === c)!.label)).join(', ')}` : '',
+    s.pieces.length ? `Pièces : ${s.pieces.map((t) => low(TYPES[t].plural)).join(', ')}` : '',
+    s.coupes.length ? `Coupe : ${s.coupes.map((c) => low(FITS[c])).join(', ')}` : '',
   ].filter(Boolean);
 }
 export function looksTaste(looks: Look[]): Taste | null {

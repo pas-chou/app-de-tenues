@@ -2,7 +2,6 @@
 import { describe, expect, test } from 'vitest';
 import { C, date, g, ids, LOOKS, read, req } from './style-outils';
 import { ASTUCES, TROP } from '../../src/data/astuces';
-import { materialOf, PATTERNS, TYPES } from '../../src/data/catalog';
 import { defaultSettings } from '../../src/data/defaults';
 import { TENDANCES } from '../../src/data/tendances';
 import {  judge, propose, } from '../../src/engine/propose';

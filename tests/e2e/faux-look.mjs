@@ -1,0 +1,4 @@
+// Fabrique une fausse capture d'écran : une silhouette dessinée ici, sans personne ni marque.
+import { browser } from './lib.mjs';
+export async function fauxLook(b, path = 'captures/faux-look.png') { const p = await b.newPage({ viewport: { width: 390, height: 700 } }); await p.setContent(`<body style="margin:0"><svg width="390" height="700" viewBox="0 0 390 700"><rect width="390" height="700" fill="#cfd8d3"/><circle cx="195" cy="92" r="40" fill="#b98d6f"/><path d="M120 140h150l46 190-44 12-22-90v110H140V252l-22 90-44-12z" fill="#e9dfca"/><path d="M140 360h110l12 260h-52l-15-190-15 190h-52z" fill="#4b4d52"/><path d="M124 622h58v32h-68zM208 622h58l10 32h-68z" fill="#f3f2ee"/></svg>`); await p.screenshot({ path }); await p.close(); }
+if (process.argv[1].endsWith('faux-look.mjs')) { const b = await browser(); await fauxLook(b); await b.close(); }

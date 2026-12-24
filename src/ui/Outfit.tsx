@@ -2,7 +2,7 @@ import { useMemo, useState } from 'preact/hooks';
 import type { Garment, OutfitLayout, OuterMode, Slot, StyleId } from '../types';
 import { SLOTS, TYPES } from '../data/catalog';
 import { STYLES } from '../data/styles';
-import { alternatives, isAllowed, judge, slotOf } from '../engine/propose';
+import { alternatives, isAllowed, judge, slotOf, type Kind } from '../engine/propose';
 import { describe } from '../engine/explain';
 import { apply, layoutOf, say, useStore, vote, wear } from '../store/store';
 import { cx, Empty, GarmentImg, Sheet, Top } from './bits';
@@ -10,6 +10,7 @@ import { giveFile, outfitImage } from './exportImage';
 import { Icon } from './icons';
 import { arrange } from './layout';
 import { outfitPath } from './Morning';
+import { WhySheet } from './Style';
 import { go } from './router';
 import { requestFor } from './session';
 import { clampRot, clampScale, Stage, type Live } from './Stage';
@@ -18,15 +19,22 @@ const OUTER: { id: OuterMode; label: string }[] = [{ id: 'cote', label: 'À côt
 const ORDER: Slot[] = ['chapeau', 'echarpe', 'veste', 'maille', 'haut', 'robe', 'bas', 'chaussures'];
 const ONE: Record<Slot, string> = { haut: 'un haut', maille: 'un sweat ou un pull', veste: 'une veste', bas: 'un bas', robe: 'une robe', chaussures: 'des chaussures', chapeau: 'un chapeau', echarpe: 'une écharpe' };
 
-export function OutfitPage({ style, ids }: { style: StyleId; ids: string[] }) {
+export function OutfitPage({ style, ids, kind }: { style: StyleId; ids: string[]; kind?: Kind }) {
   const s = useStore(), { garments, votes, worn } = s.data;
   const [sel, setSel] = useState<string | null>(null);
   const [swap, setSwap] = useState<Slot | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(false), [why, setWhy] = useState(false);
   const list = useMemo(() => ids.map((id) => garments.find((g) => g.id === id)).filter((g): g is Garment => !!g), [garments, ids.join()]);
   const layout = useMemo(() => layoutOf(ids), [s.data.layouts, ids.join()]);
   const req = requestFor(s, style);
-  const info = useMemo(() => judge(req, ids), [garments, votes, worn, s.data.settings, style, ids.join()]);
+  const info = useMemo(() => {
+    // Le pouce donné ici ne fait pas disparaître l'explication qu'on est en train de lire.
+    const same = (v: { date: string; ids: string[] }) => v.date === s.today && [...v.ids].sort().join() === [...ids].sort().join();
+    return judge({ ...req, votes: votes.filter((v) => !same(v)) }, ids, kind);
+  }, [garments, votes, worn, s.data.settings, style, ids.join(), kind]);
+  const hits = info?.boost.hits ?? [], lead = hits[0];
+  // Une seule phrase nomme l'astuce ; la couleur et les volumes ne sont pas racontés deux fois.
+  const reasons = !info ? [] : !lead ? info.reasons : info.reasons.filter((t, i) => i !== 1 && !(lead.id === 'volumes' && /^Le (volume|bas large)/.test(t)));
   if (!list.length) return <main class="page"><Top title="Tenue" to="matin" /><Empty title="Cette tenue n’existe plus"><p>Un de ses vêtements a été supprimé.</p><button class="btn" onClick={() => go('matin', true)}>Revenir au matin</button></Empty></main>;
 
   const piece = list.find((g) => g.id === sel) ?? null;
@@ -48,7 +56,7 @@ export function OutfitPage({ style, ids }: { style: StyleId; ids: string[] }) {
   const put = (g: Garment | null, slot: Slot) => {
     const next = [...list.filter((x) => slotOf(x) !== slot), ...(g ? [g] : [])].map((x) => x.id);
     setSwap(null); setSel(null);
-    go(outfitPath(style, next), true);
+    go(outfitPath(style, next, kind), true);
   };
   const today = worn.find((w) => w.date === s.today), isToday = !!today && [...today.ids].sort().join() === [...ids].sort().join();
   const blocked = list.filter((g) => !isAllowed(g, req));
@@ -84,7 +92,7 @@ export function OutfitPage({ style, ids }: { style: StyleId; ids: string[] }) {
         ) : <p class="hint center">Touche une pièce pour la régler ou la changer.</p>}
       </div>
       <div class="o-info">
-        {info && <div class="why">{info.reasons.map((r, i) => <p key={i}>{r}</p>)}</div>}
+        {info && <div class="why">{lead && <p>{lead.phrase} <button class="link" onClick={() => setWhy(true)}>Pourquoi ?</button></p>}{reasons.map((r, i) => <p key={i}>{r}</p>)}</div>}
         {blocked.length > 0 && !isToday && <p class="note warn">{blocked.map((g) => `${describe(g)} : ${g.dirty ? 'au sale' : g.house !== req.house ? `dans ${s.data.settings.houseNames[g.house]}` : 'pas adapté aujourd’hui'}`).join('. ')}.</p>}
         <ul class="parts">
           {[...list].sort((a, b) => ORDER.indexOf(slotOf(a)) - ORDER.indexOf(slotOf(b))).map((g) => (
@@ -94,10 +102,11 @@ export function OutfitPage({ style, ids }: { style: StyleId; ids: string[] }) {
         {optional.length > 0 && <div class="chips wrap">{optional.map((x) => <button key={x} class="chip add" onClick={() => setSwap(x)}><Icon n="ajouter" s={16} />{ONE[x]}</button>)}</div>}
       </div>
       <footer class="dock o-dock">
-        <button class="ic thumb" aria-pressed={mine === -1} onClick={() => vote(ids, style, -1)} aria-label="Je n’aime pas cette association"><Icon n="bas" /></button>
-        <button class="ic thumb" aria-pressed={mine === 1} onClick={() => vote(ids, style, 1)} aria-label="J’aime cette association"><Icon n="haut" /></button>
+        <button class="ic thumb" aria-pressed={mine === -1} onClick={() => vote(ids, style, -1, hits.map((h) => h.id))} aria-label="Je n’aime pas cette association"><Icon n="bas" /></button>
+        <button class="ic thumb" aria-pressed={mine === 1} onClick={() => vote(ids, style, 1, hits.map((h) => h.id))} aria-label="J’aime cette association"><Icon n="haut" /></button>
         <button class="btn main big" disabled={isToday || !info} onClick={() => { wear(ids, style); go('matin', true); }}>{isToday ? 'C’est ta tenue du jour' : info ? 'Je mets ça' : 'Tenue incomplète'}</button>
       </footer>
+      {why && <WhySheet hits={hits} onClose={() => setWhy(false)} />}
       {swap && <SwapSheet slot={swap} current={list.find((g) => slotOf(g) === swap) ?? null} onClose={() => setSwap(null)} onPick={(g) => put(g, swap)} alts={alternatives(req, ids, swap).map((a) => a.garment)} />}
     </main>
   );
