@@ -52,9 +52,9 @@ function DayBar() {
     <>
       <div class="daybar">
         <button class="pill" onClick={() => setOpen('maison')}><Icon n="maison" s={19} />{set.houseNames[h]}</button>
-        <button class="pill" onClick={() => setOpen('temps')} aria-label={`Météo : ${weatherLabel(w)}. Modifier`}><Icon n={w.rain ? 'pluie' : Math.min(w.am, w.pm) < 8 ? 'froid' : 'soleil'} s={19} />{weatherLabel(w)}</button>
+        <button class="pill" onClick={() => setOpen('temps')} aria-label={`Météo : ${weatherLabel(w)}. Modifier`}><Icon n={w.rain ? 'pluie' : Math.min(w.am, w.pm) < 8 ? 'froid' : 'soleil'} s={19} />{weatherLabel(w)}</button>
       </div>
-      {state === 'error' && <p class="hint">La météo n’a pas répondu. Temps choisi d’après la saison : touche-le pour le corriger.</p>}
+      {state === 'error' && <p class="hint">La météo n’a pas répondu. Temps choisi d’après la saison : touche-le pour le corriger.</p>}
       {open === 'maison' && (
         <Sheet title="Aujourd’hui, je suis à" onClose={() => setOpen('')}>
           <div class="stack">{(['a', 'b'] as HouseId[]).map((x) => <button key={x} class={cx('btn big', x === h && 'main')} aria-pressed={x === h} onClick={() => { if (x !== h) setHouseToday(x); setOpen(''); }}>{set.houseNames[x]}</button>)}</div>
@@ -69,7 +69,7 @@ function DayBar() {
           <div class="seg"><button aria-pressed={w.source === 'manuel' && !w.rain} onClick={() => manual(level, false)}>Sans pluie</button><button aria-pressed={w.source === 'manuel' && w.rain} onClick={() => manual(level, true)}>Pluie</button></div>
           {set.city && set.manualWeather?.date === s.today && <button class="btn" onClick={() => setSettings({ manualWeather: null })}>Reprendre la météo de {set.city.name}</button>}
           {!set.city && <button class="link" onClick={() => { setOpen(''); go('plus/meteo'); }}>Choisir ma ville pour la remplir toute seule</button>}
-          <p class="hint">Source météo : <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo.com</a></p>
+          <p class="hint">Source météo : <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo.com</a></p>
         </Sheet>
       )}
     </>
@@ -89,7 +89,7 @@ function Arrival() {
   const quick = from.filter((g) => start.includes(g.id) || sel.includes(g.id));
   return (
     <section class="notice">
-      <h2>Tu es à {settings.houseNames[h]}. Qu’as-tu emporté ?</h2>
+      <h2>Tu es à {settings.houseNames[h]}. Qu’as-tu emporté ?</h2>
       {quick.length ? <><p>{last && start.length ? 'Ta dernière tenue est déjà cochée.' : 'Touche ce qui a fait le trajet.'}</p><PickGrid list={quick} chosen={sel} onToggle={(id) => setSel(toggle(sel, id))} /></> : <p>Rien n’est coché pour l’instant.</p>}
       <div class="line">
         <button class="btn main" onClick={() => arrive(h, sel)}>{sel.length ? `Ranger ici (${sel.length})` : 'Rien emporté'}</button>
@@ -113,9 +113,9 @@ function Tomorrow() {
   const show = () => { setSel(settings.bag.length ? settings.bag : plan.suggested.map((g) => g.id)); setOpen(true); };
   return (
     <section class="notice soft">
-      <h2>Demain : {name}</h2>
+      <h2>Demain : {name}</h2>
       <p>{plan.nights > 1 ? `Pour ${plan.nights} jours. ` : 'Pour une journée. '}{plan.lacks.length ? `Là-bas, il y a peu de ${listText(plan.lacks.map((l) => `${l.label} (${l.have})`))}.` : 'Tu as tout ce qu’il faut là-bas.'}</p>
-      <button class="btn" onClick={show}><Icon n="sac" s={20} />{settings.bag.length ? `Sac prêt : ${settings.bag.length}` : 'Préparer mon sac'}</button>
+      <button class="btn" onClick={show}><Icon n="sac" s={20} />{settings.bag.length ? `Sac prêt : ${settings.bag.length}` : 'Préparer mon sac'}</button>
       {open && (
         <Sheet title="Dans le sac" tall onClose={() => setOpen(false)}>
           {plan.suggested.length > 0 && <><h3>Conseillé</h3><PickGrid list={plan.suggested} chosen={sel} onToggle={(id) => setSel(toggle(sel, id))} /></>}
@@ -153,7 +153,7 @@ export function Morning({ style }: { style: StyleId | null }) {
   if (!garments.length) return (
     <main class="page"><h1 class="date">{longDay(s.today)}</h1>
       <Empty title="Ta garde-robe est vide">
-        <p>Ajoute un haut, un bas et des chaussures : l’app te proposera une première tenue.</p>
+        <p>Ajoute un haut, un bas et des chaussures : l’app te proposera une première tenue.</p>
         <button class="btn main big" onClick={() => go('ajouter')}><Icon n="ajouter" />Ajouter un vêtement</button>
       </Empty>
     </main>
@@ -170,7 +170,7 @@ export function Morning({ style }: { style: StyleId | null }) {
         {head}
         {!worn1 && (
           <section class="ask">
-            <h2>Quel style aujourd’hui ?</h2>
+            <h2>Quel style aujourd’hui ?</h2>
             <div class={cx('favs', fav.length === 1 && 'one')}>
               {fav.map((id) => <button key={id} class="style-card" aria-pressed={style === id} onClick={() => pick(id)} style={{ color: artInk(id) }}><StyleArt id={id} /><span class="style-name">{STYLES[id].label}</span></button>)}
             </div>
@@ -203,7 +203,7 @@ export function Morning({ style }: { style: StyleId | null }) {
           {res.outfits.length === 3 && <button class="btn big more" onClick={() => { nextRound(s.today, style); redraw((n) => n + 1); scrollTo({ top: 0 }); }}>Trois autres</button>}
         </section>
       )}
-      {!style && !worn1 && <div class="wide-only aside" aria-hidden="true"><p>Choisis un style : trois tenues apparaissent ici.</p></div>}
+      {!style && !worn1 && <div class="wide-only aside" aria-hidden="true"><p>Choisis un style : trois tenues apparaissent ici.</p></div>}
     </main>
   );
 }

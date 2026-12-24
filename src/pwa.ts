@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useWatch } from './store/watch';
 
 /** Nouvelle version prête, en attente de l'accord. */
 let waiting: ServiceWorker | null = null;
@@ -28,9 +28,8 @@ export function registerWorker(): void {
 }
 let updateNow = () => {};
 export function usePwa(): { update: (() => void) | null; offlineReady: boolean } {
-  const [, tick] = useState(0);
-  useEffect(() => { const f = () => tick((n) => n + 1); subs.add(f); return () => { subs.delete(f); }; }, []);
-  return { update: waiting ? () => updateNow() : null, offlineReady };
+  const w = useWatch(subs, () => waiting), ready = useWatch(subs, () => offlineReady);
+  return { update: w ? () => updateNow() : null, offlineReady: ready };
 }
 export const isInstalled = () => matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
 export const isIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.userAgent.includes('Mac') && navigator.maxTouchPoints > 1);

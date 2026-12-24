@@ -82,7 +82,7 @@ export function HousesEditor() {
               <div class="cal-w" key={w} role="group" aria-label={w ? 'Semaine suivante' : 'Cette semaine'}>
                 {cells.slice(w * 7, w * 7 + 7).map((idx, i) => (
                   <button key={idx} class={cx('day', s.calendar![idx], w * 7 + i === todayCell && 'now')} onClick={() => flip(idx)}
-                    aria-label={`${DAYS[i]}, ${w ? 'semaine suivante' : 'cette semaine'} : ${s.houseNames[s.calendar![idx]!]}`}>{marks[s.calendar![idx]!]}</button>
+                    aria-label={`${DAYS[i]}, ${w ? 'semaine suivante' : 'cette semaine'} : ${s.houseNames[s.calendar![idx]!]}`}>{marks[s.calendar![idx]!]}</button>
                 ))}
               </div>
             ))}
@@ -121,7 +121,7 @@ export function CityEditor() {
         <button class="btn" disabled={state === 'busy' || q.trim().length < 2}>Chercher</button>
       </form>
       {state === 'busy' && <Waiting text="Recherche" />}
-      {state === 'error' && <p class="note warn" role="alert">La recherche n’a pas répondu. Vérifie le réseau, ou continue sans ville : tu choisiras le temps à la main.</p>}
+      {state === 'error' && <p class="note warn" role="alert">La recherche n’a pas répondu. Vérifie le réseau, ou continue sans ville : tu choisiras le temps à la main.</p>}
       {res && !res.length && <p class="note">Aucune ville trouvée. Essaie une ville plus grande à côté.</p>}
       {res && res.length > 0 && <ul class="rows">{res.map((p, i) => <li key={i}><button onClick={() => pick(p)}><span><b>{p.name}</b><small>{p.region}</small></span><Icon n="suite" s={18} /></button></li>)}</ul>}
       <p class="hint">Seul un point approximatif de la ville est envoyé au service météo <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a>. Rien d’autre ne sort de l’appareil.</p>

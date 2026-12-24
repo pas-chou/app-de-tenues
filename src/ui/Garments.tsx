@@ -83,7 +83,7 @@ export function AddPage({ plain }: { plain: boolean }) {
 
   const files = (e: Event) => { const i = e.currentTarget as HTMLInputElement; if (i.files?.length) { setSettings({ photoTipSeen: true }); addFiles(i.files); } i.value = ''; };
   const done = (g: Garment) => {
-    apply({ garments: { [g.id]: g } }, `${describe(g)} : ajouté`, { label: 'Compléter', run: () => go(`vetement/${g.id}`) });
+    apply({ garments: { [g.id]: g } }, `${describe(g)} : ajouté`, { label: 'Compléter', run: () => go(`vetement/${g.id}`) });
     if (getState().data.garments.length <= 1) void askPersist();
   };
   const savePhoto = async (t: TypeId, d: Draft) => {

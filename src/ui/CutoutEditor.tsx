@@ -29,7 +29,7 @@ export function CutoutEditor({ photo, onSave, onClose }: { photo: Photo; onSave:
       const x = c.getContext('2d')!, d = devicePixelRatio || 1;
       x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height);
       x.setTransform(v.k * d, 0, 0, v.k * d, v.x * d, v.y * d);
-      if (opt.current.ghost) { x.globalAlpha = 0.28; x.drawImage(work, 0, 0); x.globalAlpha = 1; }
+      if (opt.current.ghost) { x.globalAlpha = 0.3; x.drawImage(work, 0, 0); x.globalAlpha = 0.2; x.fillStyle = '#d6402a'; x.fillRect(0, 0, work.width, work.height); x.globalAlpha = 1; }
       x.drawImage(cut!, 0, 0);
       if (cursor) { x.beginPath(); x.arc(cursor.x, cursor.y, opt.current.size / 2 / v.k, 0, 7); x.lineWidth = 3 / v.k; x.strokeStyle = 'rgba(0,0,0,.55)'; x.stroke(); x.lineWidth = 1.4 / v.k; x.strokeStyle = '#fff'; x.stroke(); }
     });

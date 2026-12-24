@@ -32,28 +32,28 @@ export function explain(o: Outfit, x: Context): string[] {
   const ranked = visible.map((g) => ({ g, f: itemFit(g, s1), t: s1.types[g.type] ?? 0.3 })).sort((a, b) => b.f - a.f || (a.g.id < b.g.id ? -1 : 1));
   const stars = ranked.filter((e) => e.f >= 0.78 && !isHidden(e.g, o.list) && e.t >= 0.8).slice(0, 2).map((e) => the(e.g));
   if (stars.length) out.push(`${cap(listText(stars))} ${stars.length > 1 || TYPES[ranked[0]!.g.type].many ? 'donnent' : 'donne'} le côté ${name}.`);
-  else out.push(`Rien ici n’est typiquement ${name} : c’est ce qui s’en rapproche le plus.`);
+  else out.push(`Rien ici n’est typiquement ${name} : c’est ce qui s’en rapproche le plus.`);
 
   const c = readColors(o.list);
   const neutrals = [...new Set(visible.filter((g) => g !== c.strong).map((g) => colorInfo(g.color).name))];
-  if (c.kind === 'neutres') out.push(`${cap(listText(neutrals.slice(0, 3)))} : des couleurs calmes, qui vont toujours ensemble.`);
+  if (c.kind === 'neutres') out.push(`${cap(listText(neutrals.slice(0, 3)))} : des couleurs calmes, qui vont toujours ensemble.`);
   if (c.kind === 'tonsurton') out.push(`Tout reste dans les mêmes tons, ce qui allonge la silhouette.`);
-  if (c.kind === 'forte') out.push(`Une seule couleur ressort : ${the(c.strong!)}.`);
+  if (c.kind === 'forte') out.push(`Une seule couleur ressort : ${the(c.strong!)}.`);
   if (c.kind === 'proches') out.push(c.pair && colorInfo(c.pair[0].color).name === colorInfo(c.pair[1].color).name
     ? `Le ${colorInfo(c.pair[0].color).name} revient deux fois, ce qui relie la tenue.`
-    : `${cap(listText(c.pair!.map((g) => colorInfo(g.color).name)))} sont des couleurs voisines : elles se répondent.`);
-  if (c.kind === 'opposees') out.push(`${cap(listText(c.pair!.map((g) => colorInfo(g.color).name)))} s’opposent : le contraste est voulu.`);
-  if (c.kind === 'melange') out.push(`Le mélange ${listText(c.pair!.map((g) => colorInfo(g.color).name))} est moins évident : c’est le risque de cette tenue.`);
+    : `${cap(listText(c.pair!.map((g) => colorInfo(g.color).name)))} sont des couleurs voisines : elles se répondent.`);
+  if (c.kind === 'opposees') out.push(`${cap(listText(c.pair!.map((g) => colorInfo(g.color).name)))} s’opposent : le contraste est voulu.`);
+  if (c.kind === 'melange') out.push(`Le mélange ${listText(c.pair!.map((g) => colorInfo(g.color).name))} est moins évident : c’est le risque de cette tenue.`);
 
   const gap = warmthGap(o.list, x.weather);
   const weak = ranked[ranked.length - 1]!;
-  if (gap > 1.2) out.push('Un peu léger pour ce matin : prévois une couche en plus.');
+  if (gap > 1.2) out.push('Un peu léger pour ce matin : prévois une couche en plus.');
   else if (gap < -1.2) out.push('Tu risques d’avoir un peu chaud l’après-midi.');
   else if (weak.f < 0.6) out.push(`${cap(the(weak.g))} ${TYPES[weak.g.type].many ? 'sont' : 'est'} un peu moins dans le ton.`);
   else if (warmthOf(o.list) >= need(coldest(x.weather)) && coldest(x.weather) < 10) out.push('Assez chaud pour ce matin.');
-  else if (o.top !== o.bottom && o.top.fit === 'ample' && o.bottom.fit !== 'ample') out.push('Le volume est en haut, le bas reste simple : c’est équilibré.');
+  else if (o.top !== o.bottom && o.top.fit === 'ample' && o.bottom.fit !== 'ample') out.push('Le volume est en haut, le bas reste simple : c’est équilibré.');
   else if (o.top !== o.bottom && o.bottom.fit === 'ample' && o.top.fit !== 'ample') out.push('Le bas large demande un haut net, et c’est le cas.');
-  else if (o.top !== o.bottom && Math.abs(colorInfo(o.top.color).lch.l - colorInfo(o.bottom.color).lch.l) >= 22) out.push(colorInfo(o.top.color).lch.l > colorInfo(o.bottom.color).lch.l ? 'Haut clair, bas foncé : simple et net.' : 'Haut foncé, bas clair : le regard va vers le bas.');
+  else if (o.top !== o.bottom && Math.abs(colorInfo(o.top.color).lch.l - colorInfo(o.bottom.color).lch.l) >= 22) out.push(colorInfo(o.top.color).lch.l > colorInfo(o.bottom.color).lch.l ? 'Haut clair, bas foncé : simple et net.' : 'Haut foncé, bas clair : le regard va vers le bas.');
   return out;
 }
 
@@ -67,11 +67,11 @@ export function missingText(r: Request, allowed: Garment[]): string | null {
     const owned = r.garments.filter(match);
     if (!owned.length) { never.push(k.nom); continue; }
     const g = owned.find((q) => q.house === r.house) ?? owned[0]!;
-    if (g.house !== r.house) away.push(`${describe(g)} : dans ${r.settings.houseNames[g.house]}`);
-    else if (g.dirty) away.push(`${describe(g)} : au sale`);
+    if (g.house !== r.house) away.push(`${describe(g)} : dans ${r.settings.houseNames[g.house]}`);
+    else if (g.dirty) away.push(`${describe(g)} : au sale`);
   }
   if (!never.length && !away.length) return null;
   const a = never.length ? `Pour un vrai look ${sheet.label.toLowerCase()}, il te manque surtout ${listText(never)}.` : '';
-  const b = away.length ? `${never.length ? 'Pas disponible' : `Pour ce style, pas disponible`} aujourd’hui : ${away.join(' ; ')}.` : '';
+  const b = away.length ? `${never.length ? 'Pas disponible' : `Pour ce style, pas disponible`} aujourd’hui : ${away.join(' ; ')}.` : '';
   return [a, b].filter(Boolean).join(' ');
 }

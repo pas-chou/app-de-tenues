@@ -1,11 +1,10 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useWatch } from '../store/watch';
 const read = () => location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
 const subs = new Set<() => void>();
 addEventListener('hashchange', () => subs.forEach((f) => f()));
 export function useRoute(): string[] {
-  const [r, set] = useState(read);
-  useEffect(() => { const f = () => set(read()); subs.add(f); return () => { subs.delete(f); }; }, []);
-  return r;
+  useWatch(subs, () => location.hash);
+  return read();
 }
 let depth = 0;
 export function go(path: string, replace = false): void {

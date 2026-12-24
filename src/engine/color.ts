@@ -67,7 +67,10 @@ export const FAMILIES: { id: ColorFamily; label: string; hex: string }[] = [
   { id: 'violet', label: 'Violet', hex: '#6b4a95' },
 ];
 
-const swatchLab = SWATCHES.map((s) => rgbToLab(...hexToRgb(s.hex)));
+/** Les mêmes couleurs vues en photo, plus claires ou plus ternes qu'en vrai. Sert seulement à reconnaître. */
+const SEEN: [hex: string, name: string][] = [['#2b2c2f', 'noir'], ['#3c465e', 'bleu marine'], ['#33405c', 'bleu marine'], ['#8a5560', 'bordeaux'], ['#c25052', 'rouge'], ['#dcdbd6', 'blanc'], ['#3d5a4c', 'vert sapin'], ['#6b83a3', 'bleu denim']];
+const KNOWN = [...SWATCHES, ...SEEN.map(([hex, name]) => ({ ...SWATCHES.find((s) => s.name === name)!, hex }))];
+const swatchLab = KNOWN.map((s) => rgbToLab(...hexToRgb(s.hex)));
 export interface ColorInfo { hex: string; name: string; f: string; family: ColorFamily; lch: LCH }
 const cache = new Map<string, ColorInfo>();
 
@@ -83,7 +86,7 @@ export function colorInfo(hex: string): ColorInfo {
     const d = ((s[0] - lab[0]) * 0.75) ** 2 + (sc - c) ** 2 * 0.6 + ((s[1] - lab[1]) ** 2 + (s[2] - lab[2]) ** 2);
     if (d < bd) { bd = d; best = i; }
   });
-  const s = SWATCHES[best]!;
+  const s = KNOWN[best]!;
   const info: ColorInfo = {
     hex, name: s.name, f: s.f, family: s.family,
     lch: { l: lab[0], c, h: ((Math.atan2(lab[2], lab[1]) * 180) / Math.PI + 360) % 360 },

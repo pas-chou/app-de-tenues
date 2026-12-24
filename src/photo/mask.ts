@@ -114,9 +114,14 @@ export function finish(raw: Gray | null, n: number, rgba: Uint8ClampedArray, w: 
     const small = keepMain(normalize(raw), n, n);
     const big = harden(guided(resize(small, n, n, w, h), luma(rgba), w, h, Math.max(3, Math.round(Math.max(w, h) / 160)), 1e-4));
     const c = coverage(big);
-    // Fond bien uni et résultat presque identique : le bord calculé sur la photo est plus net.
-    if (borderOk && border.even && overlap(border.mask, big) > 0.9) return { mask: border.mask, method: 'fond' };
-    if (c > 0.02 && c < 0.97) return { mask: big, method: 'modele' };
+    if (c > 0.02 && c < 0.97) {
+      if (!borderOk || !border.even || overlap(border.mask, big) < 0.8) return { mask: keepMain(big, w, h), method: 'modele' };
+      // Fond uni : le modèle décide du dedans et du dehors, la photo affine seulement la bande du bord.
+      const near = boxBlur(big, w, h, Math.max(3, Math.round(Math.max(w, h) / 90)));
+      // Les deux méthodes sont presque d'accord : un trou vu par la photo (entre deux jambes) est un vrai trou.
+      const gaps = overlap(border.mask, big) > 0.93;
+      return { mask: keepMain(big.map((v, i) => (near[i]! > 0.985 && !gaps ? 1 : near[i]! < 0.03 ? 0 : Math.min(border.mask[i]!, Math.max(v, near[i]! > 0.5 ? 1 : 0)))), w, h), method: 'modele' };
+    }
   }
   return borderOk ? { mask: border.mask, method: 'fond' } : { mask: new Float32Array(w * h).fill(1), method: 'fond' };
 }
@@ -146,8 +151,8 @@ export function mainColor(rgba: Uint8ClampedArray, mask: ArrayLike<number>): str
   const weight = cs.map((c, k) => cs.reduce((s, e, j) => s + (d(c, e) < 120 ? count[j]! : 0), 0) + count[k]! * 0.01);
   const best = weight.indexOf(Math.max(...weight));
   const mine = labs.filter((_, i) => d(cs[own[i]!]!, cs[best]!) < 120).sort((a, b) => a[0] - b[0]);
-  // Un peu au-dessus de la clarté médiane, pour ne pas compter les plis.
-  const at = Math.floor(mine.length * 0.6), part = mine.slice(Math.max(0, at - 60), at + 60);
+  // Clarté médiane : ni les plis, ni les reflets.
+  const at = Math.floor(mine.length * 0.5), part = mine.slice(Math.max(0, at - 60), at + 60);
   const avg = [0, 1, 2].map((c) => part.reduce((s, l) => s + rgba[l[3] * 4 + c]!, 0) / part.length);
   return rgbToHex(avg[0]!, avg[1]!, avg[2]!);
 }

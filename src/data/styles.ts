@@ -64,7 +64,7 @@ export const STYLES: Record<StyleId, StyleSheet> = {
   },
   preppy: {
     label: 'Preppy',
-    phrase: 'L’esprit campus : chemise, maille et couleurs franches.',
+    phrase: 'L’esprit campus : chemise, maille et couleurs franches.',
     types: { chemise: 1, polo: 1, tshirt: 0.3, maillot: 0.05, pull: 1, sweat: 0.4, blazer: 0.95, veste: 0.45, manteau: 0.75, pantalon: 1, jean: 0.4, jogging: 0, short: 0.6, jupe: 0.9, robe: 0.6, habillees: 1, baskets: 0.5, bottines: 0.5, sandales: 0.15, casquette: 0.35, bonnet: 0.2, echarpe: 0.85 },
     aime: ['marine', 'blanc', 'vert', 'bordeaux', 'beige', 'bleu', 'jaune', 'rose'], evite: ['noir', 'violet'],
     motifs: ['raye', 'carreaux'], coupe: { ample: 0.4, normale: 1, pres: 0.8 }, habille: [3, 5],
@@ -82,7 +82,7 @@ export const STYLES: Record<StyleId, StyleSheet> = {
   },
   sportif: {
     label: 'Sportif',
-    phrase: 'Prêt à bouger : léger, souple, avec de vraies baskets.',
+    phrase: 'Prêt à bouger : léger, souple, avec de vraies baskets.',
     types: { maillot: 1, tshirt: 0.9, polo: 0.45, chemise: 0, sweat: 1, pull: 0.1, veste: 0.7, blazer: 0, manteau: 0.15, jogging: 1, short: 1, jean: 0.2, pantalon: 0.05, jupe: 0.15, robe: 0.05, baskets: 1, bottines: 0.05, habillees: 0, sandales: 0.1, casquette: 0.9, bonnet: 0.75, echarpe: 0.1 },
     aime: ['noir', 'gris', 'blanc', 'bleu', 'rouge', 'marine', 'vert', 'orange'], evite: ['marron', 'beige'],
     motifs: ['logo', 'raye'], coupe: { ample: 0.8, normale: 1, pres: 0.8 }, habille: [1, 1],

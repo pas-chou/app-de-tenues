@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useWatch } from './watch';
 import type { Data, Garment, HouseId, OutfitLayout, Settings, StyleId, Weather } from '../types';
 import { defaultSettings, emptyData } from '../data/defaults';
 import { demoGarments } from '../data/demo';
@@ -24,11 +24,7 @@ let state: State = { ready: false, loadError: null, saveError: null, demo: false
 const subs = new Set<() => void>();
 const set = (p: Partial<State>) => { state = { ...state, ...p }; subs.forEach((f) => f()); };
 export const getState = () => state;
-export function useStore(): State {
-  const [, tick] = useState(0);
-  useEffect(() => { const f = () => tick((n) => n + 1); subs.add(f); return () => { subs.delete(f); }; }, []);
-  return state;
-}
+export const useStore = (): State => useWatch(subs, getState);
 
 const channel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('tenues');
 let queue: Promise<unknown> = Promise.resolve();
@@ -75,7 +71,7 @@ export function apply(c: Change, text?: string, action?: Toast['action']): void 
     (e: unknown) => {
       console.error(e);
       set({ saveError: e instanceof DOMException && e.name === 'QuotaExceededError'
-        ? 'La mémoire de l’appareil est pleine : le dernier changement n’est pas enregistré. Libère de la place, puis recommence.'
+        ? 'La mémoire de l’appareil est pleine : le dernier changement n’est pas enregistré. Libère de la place, puis recommence.'
         : 'Le dernier changement n’a pas pu être enregistré. Ferme puis rouvre l’app.' });
     });
 }
@@ -165,14 +161,14 @@ export function vote(ids: string[], style: StyleId, value: 1 | -1): void {
   const id = `${state.today}|${[...ids].sort().join('+')}`;
   const had = state.data.votes.find((v) => v.id === id);
   if (had?.value === value) apply({ votes: { [id]: null } });
-  else apply({ votes: { [id]: { id, date: state.today, style, ids, value } } }, value > 0 ? 'Noté : ces associations reviendront plus souvent' : 'Noté : ces associations reviendront moins');
+  else apply({ votes: { [id]: { id, date: state.today, style, ids, value } } }, value > 0 ? 'Noté : ces associations reviendront plus souvent' : 'Noté : ces associations reviendront moins');
 }
 export function setHouseToday(h: HouseId): void {
   const s = state.data.settings;
   const past = Object.fromEntries(Object.entries(s.overrides).filter(([d]) => d >= state.today));
   delete past[state.today];
   if (houseOn({ ...s, overrides: past }, state.today) !== h || !s.calendar) past[state.today] = h;
-  apply({ settings: { overrides: past } }, `Aujourd’hui : ${s.houseNames[h]}`);
+  apply({ settings: { overrides: past } }, `Aujourd’hui : ${s.houseNames[h]}`);
 }
 /** Arrivée dans une maison : les vêtements emportés changent de place. */
 export function arrive(h: HouseId, carried: string[]): void {

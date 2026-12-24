@@ -14,7 +14,7 @@ export function Onboarding() {
   const finish = (path: string) => { setSettings({ onboarded: true, currentHouse: houseToday() }); void askPersist(); go(path, true); };
   const demo = () => { openDemo(); go('matin', true); };
   const pages = [
-    { t: 'Quels styles te ressemblent ?', d: 'Prends-en 2 ou 3. Un seul suffit pour commencer.', c: <StylesEditor />, skip: false },
+    { t: 'Quels styles te ressemblent ?', d: 'Prends-en 2 ou 3. Un seul suffit pour commencer.', c: <StylesEditor />, skip: false },
     { t: 'Ce que tu ne veux jamais porter', d: 'Touche ce que l’app ne doit jamais proposer.', c: <NeverEditor />, skip: true },
     { t: 'Tes deux maisons', d: 'L’app ne propose que les vêtements de la maison du jour.', c: <HousesEditor />, skip: true },
     { t: 'Ta ville, pour la météo', d: 'Pour adapter la tenue au froid, à la pluie et au vent.', c: <CityEditor />, skip: true },

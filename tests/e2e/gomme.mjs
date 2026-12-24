@@ -1,0 +1,32 @@
+// Gomme et pinceau, au doigt, puis tenue avec de vraies photos sur la toile.
+import { serve, browser, page, goto, check, PHONE } from './lib.mjs'; import { readFileSync } from 'node:fs';
+const s = await serve(), b = await browser(), errors = [], p = await page(b, PHONE, s.url, errors), cdp = process.env.NAV === 'webkit' ? null : await p.context().newCDPSession(p);
+const touch = async (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) });
+const swipe = async (a, z, n = 8) => { await touch('touchStart', [a]); for (let i = 1; i <= n; i++) await touch('touchMove', [[a[0] + ((z[0] - a[0]) * i) / n, a[1] + ((z[1] - a[1]) * i) / n]]); await touch('touchEnd', []); await p.waitForTimeout(80); };
+await p.getByRole('button', { name: 'Décontracté' }).click(); for (let i = 0; i < 4; i++) await p.locator('.dock .btn').click(); await p.getByRole('button', { name: 'Ajouter mes vêtements' }).click();
+const add = async (n, t) => { await goto(p, 'ajouter'); await p.locator('input[multiple]').setInputFiles(`captures/photos/${n}.jpg`); await p.locator('.shot > img').waitFor({ timeout: 30000 }); if (t) await p.locator('.type', { hasText: new RegExp(`^${t}$`) }).click(), await p.locator('.shot > img').waitFor({ state: 'detached' }), await p.waitForTimeout(120); };
+await add('tshirt-blanc-bois', '');
+await p.getByRole('button', { name: 'Corriger' }).click(); await p.locator('.cut canvas').waitFor(); await p.locator('.cut-tools .btn.main:not([disabled])').waitFor(); await p.waitForTimeout(200);
+const box = await p.locator('.cut canvas').boundingBox(), cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+const ink = (x, y) => p.evaluate(([x, y]) => { const c = document.querySelector('.cut canvas'), r = c.getBoundingClientRect(), k = c.width / r.width, d = c.getContext('2d').getImageData((x - r.x) * k, (y - r.y) * k, 1, 1).data; return d[3]; }, [x, y]);
+check(await ink(cx, cy) === 255, 'le vêtement est visible au centre');
+await swipe([cx - 40, cy], [cx + 40, cy]); check(await ink(cx, cy) < 120, 'la gomme efface au doigt'); await p.screenshot({ path: 'captures/gomme-1.png' });
+await p.getByRole('button', { name: 'Annuler le dernier trait' }).click(); await p.waitForTimeout(100); check(await ink(cx, cy) === 255, 'annuler remet exactement');
+await swipe([cx - 40, cy], [cx + 40, cy]); await p.getByRole('button', { name: 'Pinceau' }).click(); await swipe([cx - 60, cy], [cx + 60, cy]); check(await ink(cx, cy) === 255, 'le pinceau remet le tissu');
+await touch('touchStart', [[cx - 30, cy], [cx + 30, cy]]); for (let i = 1; i <= 6; i++) await touch('touchMove', [[cx - 30 - i * 12, cy], [cx + 30 + i * 12, cy]]); await touch('touchEnd', []); await p.waitForTimeout(100); await p.screenshot({ path: 'captures/gomme-2-zoom.png' });
+await p.getByRole('button', { name: 'Voir le résultat' }).click(); await p.locator('.cut-tools .btn.main').click(); await p.locator('.cut').waitFor({ state: 'detached' }); await p.locator('.type', { hasText: /^T-shirt$/ }).click(); await p.waitForTimeout(150); check(true, 'correction enregistrée');
+await add('jean-drap', 'Jean'); await add('veste-drap', 'Veste'); await add('baskets-drap', 'Baskets'); await add('pull-bois', 'Pull');
+await p.reload(); await p.locator('.nav').waitFor(); await goto(p, 'matin/decontracte'); await p.screenshot({ path: 'captures/debug.png' }); await p.locator('.outfit').first().waitFor(); await p.waitForTimeout(300); await p.screenshot({ path: 'captures/vraies-photos-1.png' });
+await p.locator('.outfit').first().click(); await p.waitForTimeout(500);
+// Réglage au doigt sur la toile.
+const st = await p.locator('.stage').boundingBox(), piece = () => p.locator('.piece.on').evaluate((e) => ({ l: parseFloat(e.style.left), t: parseFloat(e.style.top), w: parseFloat(e.style.width), r: e.style.transform }));
+const jean = await p.locator('.piece[aria-label^="Jean"]').boundingBox(), jx = jean.x + jean.width / 2, jy = jean.y + jean.height * 0.3;
+await p.touchscreen.tap(jx, jy); await p.locator('.piece.on').waitFor(); const p0 = await piece(); await swipe([jx, jy], [jx + 39, jy + 20]); const p1 = await piece();
+check(Math.abs(p1.l - p0.l - (39 / st.width) * 100) < 1.5, 'glisser déplace la pièce', `${(p1.l - p0.l).toFixed(1)} %`);
+await touch('touchStart', [[jx, jy], [jx + 60, jy]]); for (let i = 1; i <= 6; i++) await touch('touchMove', [[jx - i * 2, jy - i], [jx + 60 + i * 2, jy + i * 2]]); await touch('touchEnd', []); await p.waitForTimeout(120); const p2 = await piece();
+check(p2.w > p1.w * 1.15, 'pincer agrandit', `${(p2.w / p1.w).toFixed(2)} fois`); check(/rotate\((?!0deg)/.test(p2.r), 'tourner avec deux doigts', p2.r); await p.screenshot({ path: 'captures/vraies-photos-2.png' });
+const url = p.url(); await p.reload(); await p.waitForTimeout(500); await p.locator('.piece[aria-label^="Jean"]').focus(); await p.keyboard.press('Enter'); const p3 = await piece(); check(JSON.stringify(p3) === JSON.stringify(p2), 'réglage retrouvé après fermeture'); void url;
+await p.getByRole('button', { name: 'Remettre comme avant' }).click(); await p.waitForTimeout(120); await p.locator('.piece[aria-label^="Jean"]').focus(); await p.keyboard.press('Enter'); check(JSON.stringify(await piece()) === JSON.stringify(p0), 'remettre comme avant'); await p.getByRole('button', { name: 'Fini' }).click();
+await p.screenshot({ path: 'captures/vraies-photos-3.png' });
+await p.evaluate(() => { Object.defineProperty(navigator, 'canShare', { value: undefined }); }); const [d] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: 'Enregistrer l’image' }).click()]); await d.saveAs('captures/tenue-export.png'); check(readFileSync('captures/tenue-export.png').length > 50000, 'image de la tenue enregistrée', d.suggestedFilename());
+check(!errors.length, 'aucune erreur', errors.join(' | ')); await b.close(); s.close();

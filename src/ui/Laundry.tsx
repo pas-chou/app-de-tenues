@@ -16,7 +16,7 @@ export function Laundry() {
   const soon = clean.filter((g) => g.washAfter !== null && g.washAfter > 1 && g.wears === g.washAfter - 1);
   const Row = ({ g }: { g: Garment }) => (
     <li class="l-row"><button class="l-open" onClick={() => go(`vetement/${g.id}`)}><GarmentImg g={g} lazy /><span>{describe(g)}</span></button>
-      <button class="btn" onClick={() => updateGarments([g.dirty ? wash(g) : soil(g)], `${describe(g)} : ${g.dirty ? 'au propre' : 'au sale'}`)}>{g.dirty ? 'Au propre' : 'Au sale'}</button></li>
+      <button class="btn" onClick={() => updateGarments([g.dirty ? wash(g) : soil(g)], `${describe(g)} : ${g.dirty ? 'au propre' : 'au sale'}`)}>{g.dirty ? 'Au propre' : 'Au sale'}</button></li>
   );
   return (
     <main class="page laundry">

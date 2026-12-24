@@ -181,7 +181,7 @@ export function propose(r: Request): Result {
   const outfits = chosen.map(({ kind, o }) => ({ kind, ids: o.list.map((g) => g.id), score: o.s, reasons: explain(o, x) }));
   const n = outfits.length;
   const notice = n < 3
-    ? `${n === 1 ? 'Une seule tenue' : 'Deux tenues seulement'} : il n’y a pas assez de vêtements propres et adaptés ici pour en faire trois vraiment différentes.`
+    ? `${n === 1 ? 'Une seule tenue' : 'Deux tenues seulement'} : il n’y a pas assez de vêtements propres et adaptés ici pour en faire trois vraiment différentes.`
     : null;
   return { outfits, missing, notice, looped };
 }
@@ -190,11 +190,11 @@ function emptyNotice(r: Request, allowed: Garment[]): string {
   const has = (s: Slot) => allowed.some((g) => slotOf(g) === s);
   const here = r.garments.filter((g) => g.house === r.house);
   const name = r.settings.houseNames[r.house];
-  if (!r.garments.length) return 'Ajoute d’abord quelques vêtements : un haut, un bas et des chaussures suffisent pour commencer.';
+  if (!r.garments.length) return 'Ajoute d’abord quelques vêtements : un haut, un bas et des chaussures suffisent pour commencer.';
   if (!here.length) return `Aucun vêtement n’est rangé dans ${name}.`;
   const lack = [!has('haut') && !has('maille') ? 'un haut' : '', !has('bas') ? 'un bas' : ''].filter(Boolean).join(' et ');
   const dirty = here.filter((g) => g.dirty).length;
-  return `Pas de tenue complète possible : il manque ${lack || 'une pièce'} propre et adapté au temps dans ${name}.${dirty ? ` ${dirty} ${dirty > 1 ? 'vêtements y sont' : 'vêtement y est'} au sale.` : ''}`;
+  return `Pas de tenue complète possible : il manque ${lack || 'une pièce'} propre et adapté au temps dans ${name}.${dirty ? ` ${dirty} ${dirty > 1 ? 'vêtements y sont' : 'vêtement y est'} au sale.` : ''}`;
 }
 
 export interface Alternative { garment: Garment; score: number }

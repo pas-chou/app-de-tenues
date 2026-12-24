@@ -34,7 +34,7 @@ export async function listZip(f: Blob): Promise<Map<string, Entry>> {
   for (let i = 0, o = 0; i < n; i++) {
     if (v.getUint32(o, true) !== 0x02014b50) throw new Error('ZIP abîmé');
     const nl = v.getUint16(o + 28, true), name = new TextDecoder().decode(d.subarray(o + 46, o + 46 + nl));
-    if (v.getUint16(o + 10, true) !== 0) throw new Error('ZIP compressé : ce n’est pas un fichier de cette app');
+    if (v.getUint16(o + 10, true) !== 0) throw new Error('ZIP compressé : ce n’est pas un fichier de cette app');
     out.set(name, { offset: v.getUint32(o + 42, true), size: v.getUint32(o + 24, true), crc: v.getUint32(o + 16, true) });
     o += 46 + nl + v.getUint16(o + 30, true) + v.getUint16(o + 32, true);
   }

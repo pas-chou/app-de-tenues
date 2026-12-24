@@ -69,7 +69,7 @@ export function OutfitPage({ style, ids }: { style: StyleId; ids: string[] }) {
       <div class="o-stage">
         <Stage list={list} layout={layout} selected={sel} onSelect={setSel} onChange={change} />
         {piece ? (
-          <div class="tools" role="toolbar" aria-label={`Régler : ${describe(piece)}`}>
+          <div class="tools" role="toolbar" aria-label={`Régler : ${describe(piece)}`}>
             <button onClick={() => resize(-0.05)} aria-label="Plus petit"><Icon n="moins" /></button>
             <button onClick={() => resize(0.05)} aria-label="Plus grand"><Icon n="ajouter" /></button>
             <button onClick={() => turn(-5)} aria-label="Tourner à gauche"><Icon n="tourneG" /></button>
@@ -85,10 +85,10 @@ export function OutfitPage({ style, ids }: { style: StyleId; ids: string[] }) {
       </div>
       <div class="o-info">
         {info && <div class="why">{info.reasons.map((r, i) => <p key={i}>{r}</p>)}</div>}
-        {blocked.length > 0 && !isToday && <p class="note warn">{blocked.map((g) => `${describe(g)} : ${g.dirty ? 'au sale' : g.house !== req.house ? `dans ${s.data.settings.houseNames[g.house]}` : 'pas adapté aujourd’hui'}`).join('. ')}.</p>}
+        {blocked.length > 0 && !isToday && <p class="note warn">{blocked.map((g) => `${describe(g)} : ${g.dirty ? 'au sale' : g.house !== req.house ? `dans ${s.data.settings.houseNames[g.house]}` : 'pas adapté aujourd’hui'}`).join('. ')}.</p>}
         <ul class="parts">
           {[...list].sort((a, b) => ORDER.indexOf(slotOf(a)) - ORDER.indexOf(slotOf(b))).map((g) => (
-            <li key={g.id}><button class={cx('part', sel === g.id && 'on')} onClick={() => setSwap(slotOf(g))} aria-label={`Changer : ${describe(g)}`}><GarmentImg g={g} /><span>{describe(g)}</span><Icon n="changer" s={20} /></button></li>
+            <li key={g.id}><button class={cx('part', sel === g.id && 'on')} onClick={() => setSwap(slotOf(g))} aria-label={`Changer : ${describe(g)}`}><GarmentImg g={g} /><span>{describe(g)}</span><Icon n="changer" s={20} /></button></li>
           ))}
         </ul>
         {optional.length > 0 && <div class="chips wrap">{optional.map((x) => <button key={x} class="chip add" onClick={() => setSwap(x)}><Icon n="ajouter" s={16} />{ONE[x]}</button>)}</div>}
@@ -105,7 +105,7 @@ export function OutfitPage({ style, ids }: { style: StyleId; ids: string[] }) {
 function SwapSheet({ slot, current, alts, onPick, onClose }: { slot: Slot; current: Garment | null; alts: Garment[]; onPick: (g: Garment | null) => void; onClose: () => void }) {
   const removable = current && (['maille', 'veste', 'chapeau', 'echarpe', 'haut'] as Slot[]).includes(slot);
   return (
-    <Sheet title={current ? `Changer : ${TYPES[current.type].label}` : `Ajouter ${ONE[slot]}`} tall onClose={onClose}>
+    <Sheet title={current ? `Changer : ${TYPES[current.type].label}` : `Ajouter ${ONE[slot]}`} tall onClose={onClose}>
       {alts.length ? <><p class="hint">Du mieux assorti au moins assorti. Seulement ce qui est propre, ici, et adapté au temps.</p>
         <div class="pick big">{alts.map((g) => <button key={g.id} class="pick-it" onClick={() => onPick(g)}><GarmentImg g={g} lazy /><small>{describe(g)}</small></button>)}</div></>
         : <p class="note">Aucun autre choix propre et adapté au temps ici ({SLOTS.find((x) => x.id === slot)!.label.toLowerCase()}).</p>}

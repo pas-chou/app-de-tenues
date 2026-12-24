@@ -55,10 +55,10 @@ export async function fetchWeather(city: City, today: Day): Promise<NonNullable<
     start_date: today, end_date: addDays(today, 1),
   });
   const r = await fetch(`https://api.open-meteo.com/v1/forecast?${q}`, { signal: AbortSignal.timeout(8000) });
-  if (!r.ok) throw new Error(`Météo : réponse ${r.status}`);
+  if (!r.ok) throw new Error(`Météo : réponse ${r.status}`);
   const h = ((await r.json()) as { hourly: Hourly }).hourly;
   const a = summarize(h, today), b = summarize(h, addDays(today, 1));
-  if (!a || !b) throw new Error('Météo : réponse incomplète');
+  if (!a || !b) throw new Error('Météo : réponse incomplète');
   return { date: today, at: Date.now(), cityKey: cityKey(city), today: a, tomorrow: b };
 }
 
@@ -66,7 +66,7 @@ export interface Place { name: string; region: string; lat: number; lon: number 
 export async function searchCity(name: string): Promise<Place[]> {
   const q = new URLSearchParams({ name, count: '6', language: 'fr', format: 'json' });
   const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?${q}`, { signal: AbortSignal.timeout(8000) });
-  if (!r.ok) throw new Error(`Recherche : réponse ${r.status}`);
+  if (!r.ok) throw new Error(`Recherche : réponse ${r.status}`);
   const j = (await r.json()) as { results?: { name: string; admin1?: string; country?: string; latitude: number; longitude: number }[] };
   // Deux décimales suffisent pour la météo et restent vagues sur l'endroit.
   const round = (n: number) => Math.round(n * 100) / 100;

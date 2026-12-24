@@ -39,7 +39,7 @@ export function App() {
         {TABS.map(([id, l]) => <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => go(id)}><Icon n={id} /><span>{l}</span></button>)}</nav>
       <div class="view">
         {banner}
-        {s.demo && <div class="banner demo"><span>Exemple : rien n’est enregistré.</span><button onClick={() => void closeDemo().then(() => go('matin', true))}>Fermer</button></div>}
+        {s.demo && <div class="banner demo"><span>Exemple : rien n’est enregistré.</span><button onClick={() => void closeDemo().then(() => go('matin', true))}>Fermer</button></div>}
         {s.saveError && <div class="banner err" role="alert"><span>{s.saveError}</span></div>}
         {view}
       </div>
