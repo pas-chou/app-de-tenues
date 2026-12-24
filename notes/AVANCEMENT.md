@@ -7,4 +7,4 @@
 - [x] 5. Météo, sauvegarde, installation, hors réseau
 - [x] 6. Relecture exigeante (captures, 15 défauts, 24 tenues)
 - [x] 7. Finitions (200 vêtements, accessibilité)
-- [ ] Bilan
+- [x] Bilan (`notes/BILAN.md`)
