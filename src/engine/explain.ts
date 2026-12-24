@@ -1,29 +1,15 @@
-import { PATTERNS, TYPES } from '../data/catalog';
+import { TYPES } from '../data/catalog';
 import { STYLES } from '../data/styles';
 import type { Garment } from '../types';
 import { colorInfo } from './color';
+import { colorWord, describe, listText } from './words';
 import type { Request } from './propose';
 import { isHidden, itemFit, readColors, type Context, type Outfit } from './score';
 import { need, warmthGap, warmthOf, coldest } from './weatherfit';
 
-/** « bleu marine », « blanche », « noires » */
-export function colorWord(g: Garment): string {
-  const c = colorInfo(g.color), t = TYPES[g.type];
-  const w = t.gender === 'f' ? c.f : c.name;
-  const fixed = w.includes(' ') || ['camel', 'marron', 'kaki', 'turquoise', 'moutarde', 'orange', 'bordeaux', 'lilas'].includes(w);
-  return t.many && !fixed && !w.endsWith('s') ? `${w}s` : w;
-}
-export function describe(g: Garment): string {
-  if (g.name) return g.name;
-  const p = PATTERNS[g.pattern].phrase;
-  return `${TYPES[g.type].label} ${colorWord(g)}${p ? ` ${p}` : ''}`;
-}
+export { colorWord, describe, listText };
 const the = (g: Garment) => `${TYPES[g.type].the} ${colorWord(g)}`;
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-export function listText(a: string[]): string {
-  return a.length < 2 ? (a[0] ?? '') : `${a.slice(0, -1).join(', ')} et ${a[a.length - 1]}`;
-}
-
 export function explain(o: Outfit, x: Context): string[] {
   const out: string[] = [];
   const s1 = x.sheet;

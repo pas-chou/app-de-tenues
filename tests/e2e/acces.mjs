@@ -18,12 +18,12 @@ await Promise.all([['tel clair', PHONE, 'light'], ['tel sombre', PHONE, 'dark'],
   await p.getByRole('button', { name: 'Décontracté' }).click(); await p.getByRole('button', { name: 'Chic' }).click();
   for (const w of ['jamais', 'maisons', 'ville', 'debut']) { await p.locator('.dock .btn').click(); await audit(p, w, found); }
   await p.getByRole('button', { name: 'Voir un exemple rempli' }).click(); await p.locator('.ask').waitFor(); await audit(p, 'matin', found);
-  for (const h of ['matin/chic', 'vetements', 'linge', 'ajouter', 'ajouter/sans-photo', 'plus', 'plus/donnees', 'plus/styles', 'plus/maisons', 'plus/meteo', 'plus/installer', 'plus/portees', 'plus/retenu', 'plus/apropos']) { await goto(p, h); await audit(p, h, found); }
+  for (const h of ['matin/chic', 'vetements', 'linge', 'ajouter', 'ajouter/sans-photo', 'plus', 'plus/donnees', 'plus/styles', 'plus/maisons', 'plus/meteo', 'plus/installer', 'plus/portees', 'plus/retenu', 'plus/apropos', 'plus/tendances', 'moment', 'connaitre', 'looks', 'look/nouveau']) { await goto(p, h); await audit(p, h, found); }
   await goto(p, 'vetements'); await p.locator('.tile').first().click(); await audit(p, 'fiche', found);
   await goto(p, 'matin/chic'); await p.locator('.outfit').first().click(); await audit(p, 'tenue', found); await p.locator('.part').first().click(); await audit(p, 'changer', found);
   await p.keyboard.press('Escape'); await p.waitForTimeout(100); check(await p.locator('dialog').count() === 0, `${name} : Échap ferme la feuille`);
   await p.locator('.stage .piece').first().focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(80); check(await p.locator('.tools').count() === 1, `${name} : une pièce se choisit au clavier`);
-  const over = []; for (const h of ['matin', 'matin/chic', 'vetements', 'linge', 'plus']) { await goto(p, h); if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) over.push(h); } check(!over.length, `${name} : rien ne dépasse en largeur`, over.join(', '));
+  const over = []; for (const h of ['matin', 'matin/chic', 'vetements', 'linge', 'plus', 'plus/tendances', 'moment', 'connaitre', 'looks', 'look/nouveau']) { await goto(p, h); if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) over.push(h); } check(!over.length, `${name} : rien ne dépasse en largeur`, over.join(', '));
   check(!found.size, `${name} : aucun défaut relevé`, found.size ? `\n   ${[...found].slice(0, 25).join('\n   ')}` : '');
 }));
 await b.close(); s.close();

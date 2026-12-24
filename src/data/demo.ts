@@ -26,6 +26,14 @@ const ROWS: Row[] = [
   ['baskets', '#f5f4f0', 'a'], ['baskets', '#17181b', 'b'], ['habillees', '#6a4631', 'a'], ['bottines', '#17181b', 'a'],
   ['casquette', '#1f2a44', 'a'], ['echarpe', '#8d9095', 'a'],
 ];
+/** Matières et détails de l'exemple, à part : la forme et les couleurs n'ont pas changé depuis la première version. */
+const MORE: Record<number, Pick<Garment, 'material' | 'detail'>> = {
+  1: { material: 'coton' }, 2: { material: 'coton' }, 3: { material: 'coton' }, 4: { material: 'coton' }, 7: { material: 'coton', detail: 'classique' }, 9: { material: 'coton' }, 10: { material: 'coton' }, 11: { material: 'coton' },
+  13: { material: 'technique' }, 15: { material: 'coton', detail: 'capuche' }, 16: { material: 'coton', detail: 'capuche' }, 17: { material: 'coton', detail: 'colrond' },
+  18: { material: 'laine', detail: 'colrond' }, 19: { material: 'laine', detail: 'demizip' }, 20: { material: 'laine', detail: 'colv' }, 22: { material: 'jean', detail: 'blouson' }, 23: { material: 'cuir', detail: 'blouson' },
+  24: { material: 'laine', detail: 'souple' }, 25: { material: 'laine' }, 26: { material: 'laine' }, 30: { material: 'coton' }, 31: { material: 'laine' }, 33: { material: 'coton' },
+  35: { material: 'coton', detail: 'toile' }, 36: { material: 'cuir', detail: 'cuir' }, 37: { material: 'cuir', detail: 'mocassin' }, 38: { material: 'cuir', detail: 'basse' }, 40: { material: 'laine' },
+};
 export const demoGarments = (): Garment[] =>
   ROWS.map(([type, color, house, pattern, fit, more], i) =>
-    makeGarment({ id: `ex${String(i + 1).padStart(2, '0')}`, type, color, house, pattern: pattern ?? 'uni', fit: fit ?? 'normale', createdAt: i, ...more }));
+    makeGarment({ id: `ex${String(i + 1).padStart(2, '0')}`, type, color, house, pattern: pattern ?? 'uni', fit: fit ?? 'normale', createdAt: i, ...MORE[i + 1], ...more }));

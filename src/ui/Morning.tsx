@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { Garment, HouseId, StyleId, Weather } from '../types';
+import type { Kind } from '../engine/propose';
 import { STYLE_IDS, STYLES } from '../data/styles';
 import { KIND_LABEL } from '../engine/propose';
 import { describe, listText } from '../engine/explain';
@@ -10,6 +11,7 @@ import { cityKey, fetchWeather, LEVELS, seasonLevel, type Level } from '../logic
 import { arrive, cancelWorn, getState, houseToday, layoutOf, setHouseToday, setSettings, useStore, weatherToday } from '../store/store';
 import { cx, Empty, FlatLay, PickGrid, Sheet, toggle } from './bits';
 import { Icon } from './icons';
+import { LookHint } from './Looks';
 import { go } from './router';
 import { nextRound, roundOf, useProposals } from './session';
 import { artInk, StyleArt } from './StyleArt';
@@ -135,7 +137,7 @@ function BackupHint() {
 }
 
 const byIds = (all: Garment[], ids: string[]) => ids.map((id) => all.find((g) => g.id === id)).filter((g): g is Garment => !!g);
-export const outfitPath = (style: StyleId, ids: string[]) => `tenue/${style}/${ids.join('.')}`;
+export const outfitPath = (style: StyleId, ids: string[], kind?: Kind) => `tenue/${style}/${ids.join('.')}${kind ? `/${kind}` : ''}`;
 
 export function Morning({ style }: { style: StyleId | null }) {
   const s = useStore(), { garments, settings, worn } = s.data;
@@ -174,6 +176,7 @@ export function Morning({ style }: { style: StyleId | null }) {
               {fav.map((id) => <button key={id} class="style-card" aria-pressed={style === id} onClick={() => pick(id)} style={{ color: artInk(id) }}><StyleArt id={id} /><span class="style-name">{STYLES[id].label}</span></button>)}
             </div>
             {others.length > 0 && <div class="others">{others.map((id) => <button key={id} class="style-mini" aria-pressed={style === id} onClick={() => pick(id)}><StyleArt id={id} /><span>{STYLES[id].label}</span></button>)}</div>}
+            <p class="side"><button class="link" onClick={() => go('looks')}><Icon n="images" s={20} />Refaire un look</button><button class="link dim" onClick={() => go('moment')}>En ce moment</button></p>
           </section>
         )}
       </div>
@@ -188,9 +191,10 @@ export function Morning({ style }: { style: StyleId | null }) {
         <section class="results" aria-live="polite">
           <header class="res-h"><button class="ic m-only" onClick={() => go('matin', true)} aria-label="Changer de style"><Icon n="retour" /></button><div><h2>{STYLES[style].label}</h2><p>{STYLES[style].phrase}</p></div></header>
           {res.missing && <p class="note">{res.missing}</p>}
+          <LookHint style={style} />
           <div class="outfits">
             {res.outfits.map((o) => (
-              <button key={o.ids.join()} class={cx('outfit', o.kind)} onClick={() => go(outfitPath(style, o.ids))}>
+              <button key={o.ids.join()} class={cx('outfit', o.kind)} onClick={() => go(outfitPath(style, o.ids, o.kind))}>
                 <FlatLay list={byIds(garments, o.ids)} layout={layoutOf(o.ids)} />
                 <span class="o-text"><b>{KIND_LABEL[o.kind]}</b><span>{o.pitch}</span></span>
               </button>

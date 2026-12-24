@@ -1,10 +1,11 @@
 /** Garde-robe, fiche d'un vêtement et ajout. */
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { Garment, HouseId, Photo, Slot, TypeId } from '../types';
-import { DRESS_LABELS, FIT_IDS, FITS, PATTERN_IDS, PATTERNS, SLOTS, TYPES, WARMTH_LABELS } from '../data/catalog';
+import { DETAILS, DETAILS_OF, DRESS_LABELS, FIT_IDS, MATERIAL_IDS, MATERIALS, FITS, PATTERN_IDS, PATTERNS, SLOTS, TYPES, WARMTH_LABELS } from '../data/catalog';
 import { makeGarment } from '../data/demo';
 import { colorInfo, SWATCHES } from '../engine/color';
 import { describe } from '../engine/explain';
+import { askList } from '../engine/moment';
 import { soil, wash } from '../logic/laundry';
 import type { Draft } from '../photo/process';
 import { addFiles, drop, replaceDraft, setColor, useQueue } from '../photo/queue';
@@ -26,6 +27,7 @@ export function Wardrobe() {
   if (!garments.length) return (
     <main class="page"><h1>Vêtements</h1><Empty title="Rien ici pour l’instant"><p>Photographie tes vêtements à plat, ou ajoute-les sans photo. Tu peux en choisir plusieurs d’un coup.</p><button class="btn main big" onClick={() => go('ajouter')}><Icon n="ajouter" />Ajouter</button></Empty></main>
   );
+  const asks = new Set(askList(garments, s.today, settings.styles).map((a) => a.id)).size;
   const groups = SLOTS.map((x) => ({ ...x, list: list.filter((g) => x.types.includes(g.type)) })).filter((x) => x.list.length && (slot === 'tout' || slot === x.id));
   return (
     <main class="page">
@@ -34,6 +36,7 @@ export function Wardrobe() {
         <div class="seg">{([['', 'Tout'], ['a', settings.houseNames.a], ['b', settings.houseNames.b]] as const).map(([id, l]) => <button key={id} aria-pressed={house === id} onClick={() => setHouse(id)}>{l}</button>)}</div>
         <Chips label="Type" value={slot} onPick={(v) => setSlot(v)} options={[{ id: 'tout' as Filter, label: 'Tous' }, ...SLOTS.filter((x) => garments.some((g) => x.types.includes(g.type))).map((x) => ({ id: x.id as Filter, label: x.label }))]} />
       </div>
+      {asks > 0 && <p class="quiet"><button class="link" onClick={() => go('connaitre')}>Mieux connaître mes vêtements</button> ({asks} {asks > 1 ? 'pièces' : 'pièce'}, quelques secondes chacune)</p>}
       {groups.map((x) => (
         <section key={x.id} class={cx('rack', x.id)}><h2>{x.label} <small>{x.list.length}</small></h2>
           <div class="grid">{x.list.map((g) => (
@@ -47,7 +50,7 @@ export function Wardrobe() {
   );
 }
 
-function ColorSheet({ value, onPick, onClose }: { value: string; onPick: (c: string) => void; onClose: () => void }) {
+export function ColorSheet({ value, onPick, onClose }: { value: string; onPick: (c: string) => void; onClose: () => void }) {
   const near = colorInfo(value).name;
   return (
     <Sheet title="Couleur principale" onClose={onClose}>
@@ -56,7 +59,7 @@ function ColorSheet({ value, onPick, onClose }: { value: string; onPick: (c: str
     </Sheet>
   );
 }
-function TypeTiles({ color, value, onPick }: { color: string; value?: TypeId; onPick: (t: TypeId) => void }) {
+export function TypeTiles({ color, value, onPick }: { color: string; value?: TypeId; onPick: (t: TypeId) => void }) {
   return <div class="types">{SLOTS.flatMap((x) => x.types).map((t) => <button key={t} class="type" aria-pressed={value === t} onClick={() => onPick(t)}><img src={drawingUrl({ type: t, color, pattern: 'uni', fit: 'normale' })} alt="" /><span>{TYPES[t].label}</span></button>)}</div>;
 }
 function HousePick({ value, onPick }: { value: HouseId; onPick: (h: HouseId) => void }) {
@@ -162,7 +165,7 @@ export function GarmentPage({ id }: { id: string }) {
     try { await putPhoto(d.photo); const cur = garment(id); if (cur) updateGarments([{ ...cur, photoId: d.photo.id, aspect: d.aspect, ...(cur.photoId ? {} : { color: d.color }) }], 'Photo enregistrée'); setFix(null); }
     catch (e) { console.error(e); say('La photo n’a pas pu être enregistrée. La mémoire de l’appareil est peut-être pleine.'); }
   };
-  const setType = (type: TypeId) => { const n = TYPES[type]; set({ type, washAfter: n.washAfter, warmth: n.warmth, dress: n.dress }); setSheet(''); };
+  const setType = (type: TypeId) => { const n = TYPES[type]; set({ type, detail: undefined, skipped: undefined, washAfter: n.washAfter, warmth: n.warmth, dress: n.dress }); setSheet(''); };
   const oth: HouseId = g.house === 'a' ? 'b' : 'a';
   return (
     <main class="page gpage"><Top title={describe(g)} to="vetements" />
@@ -182,8 +185,10 @@ export function GarmentPage({ id }: { id: string }) {
           <button class="colorline" onClick={() => setSheet('type')}><img src={drawingUrl({ type: g.type, color: g.color, pattern: 'uni', fit: 'normale' })} alt="" /><span>{t.label}</span><b>Changer</b></button>
           <button class="colorline" onClick={() => setSheet('couleur')}><i style={{ background: g.color }} /><span>{colorInfo(g.color).name}</span><b>Changer</b></button>
           <label class="field"><span>Nom, si tu veux</span><input value={g.name} maxLength={40} placeholder={describe({ ...g, name: '' })} onChange={(e) => set({ name: e.currentTarget.value.trim() })} /></label>
-          <div class="field"><span>Motif</span><div class="chips wrap">{PATTERN_IDS.map((p) => <button key={p} class="chip" aria-pressed={g.pattern === p} onClick={() => set({ pattern: p })}>{PATTERNS[p].label}</button>)}</div></div>
+          <div class="field"><span>Motif</span><div class="chips wrap">{PATTERN_IDS.map((p) => <button key={p} class="chip" aria-pressed={g.pattern === p} onClick={() => set({ pattern: p, patternKnown: true })}>{PATTERNS[p].label}</button>)}</div></div>
           {!['chaussures', 'chapeau', 'echarpe'].includes(t.slot) && <div class="field"><span>Coupe</span><div class="seg">{FIT_IDS.map((f) => <button key={f} aria-pressed={g.fit === f} onClick={() => set({ fit: f })}>{FITS[f]}</button>)}</div></div>}
+          <div class="field"><span>Matière, si tu la connais</span><div class="chips wrap">{MATERIAL_IDS.map((m) => <button key={m} class="chip" aria-pressed={g.material === m} onClick={() => set({ material: g.material === m ? undefined : m })}>{MATERIALS[m].label}</button>)}</div></div>
+          {DETAILS_OF[g.type] && <div class="field"><span>Détail</span><div class="chips wrap">{DETAILS_OF[g.type]!.map((d) => <button key={d} class="chip" aria-pressed={g.detail === d} onClick={() => set({ detail: g.detail === d ? undefined : d })}>{DETAILS[d]}</button>)}</div></div>}
           <Steps label="Chaleur" value={g.warmth} names={WARMTH_LABELS} onPick={(warmth) => set({ warmth })} />
           <Steps label="Niveau d’habillé" value={g.dress} names={DRESS_LABELS} onPick={(dress) => set({ dress })} />
           <div class="field"><span>Au sale après</span><div class="count">

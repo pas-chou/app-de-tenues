@@ -13,6 +13,8 @@ import { CityEditor, HousesEditor, NeverEditor, StylesEditor } from './editors';
 import { giveFile } from './exportImage';
 import { Icon } from './icons';
 import { outfitPath } from './Morning';
+import { allOver } from '../engine/moment';
+import { RulesPage, rulesSummary } from './Style';
 import { go } from './router';
 import { layoutOf } from '../store/store';
 
@@ -26,6 +28,9 @@ export function More() {
     ['plus/jamais', 'Jamais sur moi', x.neverColors.length + x.neverTypes.length ? `${x.neverColors.length + x.neverTypes.length} choix` : 'Rien d’exclu'],
     ['plus/maisons', 'Mes deux maisons', `${x.houseNames.a} et ${x.houseNames.b}${x.calendar ? ', avec calendrier' : ''}`],
     ['plus/meteo', 'Ma ville', x.city?.name ?? 'Temps choisi à la main'],
+    ['plus/tendances', 'Astuces et tendances', rulesSummary(x, votes)],
+    ['looks', 'Mes inspirations', s.data.looks.length ? `${s.data.looks.length} ${s.data.looks.length > 1 ? 'looks gardés' : 'look gardé'}` : 'Aucune pour l’instant'],
+    ['connaitre', 'Mieux connaître mes vêtements', 'Motif, matière et détails'],
     ['plus/portees', 'Tenues portées', worn.length ? `${worn.length}` : 'Aucune pour l’instant'],
     ['plus/retenu', 'Ce que l’app a retenu', votes.length ? `${votes.length} avis` : 'Aucun avis'],
     ['plus/donnees', 'Sauvegarde et données', x.lastBackupAt ? `Dernière sauvegarde le ${date(x.lastBackupAt)}` : 'Jamais sauvegardé'],
@@ -34,6 +39,7 @@ export function More() {
   ];
   return (
     <main class="page narrow"><h1>Réglages</h1>
+      {allOver(s.today) && !x.trendsOverSeen && <p class="note">Les tendances connues sont toutes passées. L’app continue normalement, avec les astuces qui durent. <button class="link" onClick={() => setSettings({ trendsOverSeen: true })}>Compris</button></p>}
       <ul class="rows">{rows.map(([to, t, d]) => <li key={to}><button onClick={() => go(to)}><span><b>{t}</b><small>{d}</small></span><Icon n="suite" s={18} /></button></li>)}</ul>
       <button class="link" onClick={() => { if (s.demo) void closeDemo().then(() => go('plus', true)); else { openDemo(); go('matin'); } }}>{s.demo ? 'Fermer l’exemple' : 'Voir un exemple rempli'}</button>
     </main>
@@ -80,7 +86,7 @@ function DataPage() {
           : <button class="btn main big" disabled={!!busy || !n} onClick={() => void make()}>Sauvegarder</button>}
         <p class="hint">{!n ? 'Ajoute d’abord un vêtement.' : s.data.settings.lastBackupAt ? `Dernière sauvegarde : ${date(s.data.settings.lastBackupAt)}.` : 'Aucune sauvegarde pour l’instant.'}</p></section>
       <section class="block"><h2>Restaurer</h2>
-        {found ? <div class="found"><p>Sauvegarde du <b>{date(found.at)}</b> :</p><ul><li>{found.data.garments.length} vêtements, dont {found.photos} avec photo</li><li>{found.data.worn.length} tenues portées</li><li>{found.data.votes.length} avis</li></ul>
+        {found ? <div class="found"><p>Sauvegarde du <b>{date(found.at)}</b> :</p><ul><li>{found.data.garments.length} vêtements, dont {found.photos} avec photo</li><li>{found.data.worn.length} tenues portées</li><li>{found.data.votes.length} avis</li>{found.data.looks.length > 0 && <li>{found.data.looks.length} {found.data.looks.length > 1 ? 'inspirations' : 'inspiration'}</li>}</ul>
           <p class="note warn">{n ? `Les ${n} vêtements de cet appareil seront remplacés.` : 'Cet appareil est vide : rien ne sera perdu.'}</p>
           <div class="line"><button class="btn main" disabled={!!busy} onClick={() => void restore()}>{n ? 'Tout remplacer' : 'Restaurer'}</button><button class="btn" onClick={() => setFound(null)}>Annuler</button></div></div>
           : <><p>Relit un fichier de sauvegarde. Tu verras ce qu’il contient avant de décider.</p><label class="btn big file"><Icon n="images" />Choisir le fichier<input type="file" accept=".zip,application/zip,application/x-zip-compressed" disabled={!!busy} onChange={(e) => void open(e)} /></label></>}</section>
@@ -105,6 +111,7 @@ export function MorePage({ sub }: { sub: string }) {
     case 'jamais': return <Page t="Jamais sur moi" lead="L’app ne proposera jamais ce que tu touches ici."><NeverEditor /></Page>;
     case 'maisons': return <Page t="Mes deux maisons"><HousesEditor /></Page>;
     case 'meteo': return <Page t="Ma ville"><CityEditor /></Page>;
+    case 'tendances': return <RulesPage />;
     case 'portees': return <WornPage />;
     case 'retenu': return <LearnedPage />;
     case 'donnees': return <DataPage />;

@@ -1,8 +1,9 @@
 import { PATTERNS, TYPES } from '../data/catalog';
 import { STYLES } from '../data/styles';
-import type { Garment, HouseId, Settings, Slot, StyleId, Vote, Weather, Worn } from '../types';
+import type { Garment, HouseId, Look, Settings, Slot, StyleId, Vote, Weather, Worn } from '../types';
 import { colorInfo } from './color';
 import { boldText, explain, missingText } from './explain';
+import { boostFor, readRules, reglesFor, type Boost, type Reading, type Regles } from './regles';
 import { itemFit, learnPairs, recency, scoreOutfit, type Context, type Outfit, type Score } from './score';
 import { fitsWeather, warmthGap } from './weatherfit';
 
@@ -11,7 +12,8 @@ export interface Request {
   style: StyleId;
   house: HouseId;
   weather: Weather;
-  settings: Pick<Settings, 'neverColors' | 'neverTypes' | 'houseNames'>;
+  settings: Pick<Settings, 'neverColors' | 'neverTypes' | 'houseNames'> & Partial<Pick<Settings, 'trends' | 'rulesOff' | 'looksTaste'>>;
+  looks?: Look[];
   worn: Worn[];
   votes: Vote[];
   date: string;
@@ -21,7 +23,7 @@ export interface Request {
 export type Kind = 'sure' | 'travaillee' | 'osee';
 export const KIND_LABEL: Record<Kind, string> = { sure: 'La sûre', travaillee: 'La travaillée', osee: 'L’osée' };
 
-export interface Proposal { kind: Kind; ids: string[]; score: Score; reasons: string[]; /** La phrase courte de la carte. */ pitch: string }
+export interface Proposal { kind: Kind; ids: string[]; score: Score; reasons: string[]; /** La phrase courte de la carte. */ pitch: string; /** Astuces et tendance utilisées. */ boost: Boost }
 export interface Result {
   outfits: Proposal[];
   /** Ce qui manque pour ce style, ou null si tout va bien. */
@@ -75,9 +77,11 @@ function layersClash(list: Garment[]): boolean {
 }
 
 interface Scored extends Outfit { s: Score }
+interface Rated extends Scored { read: Reading }
+interface Chosen { kind: Kind; o: Rated }
 const LIMIT: Record<Slot, number> = { haut: 14, maille: 8, robe: 6, bas: 12, veste: 8, chaussures: 8, chapeau: 4, echarpe: 4 };
 
-function candidates(allowed: Garment[], x: Context, seed: string): Scored[] {
+export function candidates(allowed: Garment[], x: Context, seed: string): Scored[] {
   const bySlot = (slot: Slot) => allowed.filter((g) => slotOf(g) === slot)
     .map((g) => ({ g, v: itemFit(g, x.sheet) - (x.recent.get(g.id) ?? 0) * 0.15 + hash(seed + g.id) * 0.03 }))
     .sort((a, b) => b.v - a.v || (a.g.id < b.g.id ? -1 : 1)).slice(0, LIMIT[slot]).map((e) => e.g);
@@ -130,8 +134,8 @@ const pairKeys = (o: Outfit): string[] => {
   return tops.map((t) => `${t.id}|${bas.id}`);
 };
 
-function pick(all: Scored[], used: Set<string>): { kind: Kind; o: Scored }[] {
-  const chosen: { kind: Kind; o: Scored }[] = [];
+function pick(all: Rated[], used: Set<string>, regles: Regles): Chosen[] {
+  const chosen: Chosen[] = [];
   const best = Math.max(...all.map((o) => o.s.total));
   const value: Record<Kind, (s: Score) => number> = {
     sure: (s) => s.total - s.bold * 0.06,
@@ -141,11 +145,12 @@ function pick(all: Scored[], used: Set<string>): { kind: Kind; o: Scored }[] {
   const floor = Math.min(best - 0.2, 0.6);
   const inStyle = Math.min(0.8, Math.max(...all.map((o) => o.s.style)) - 0.14);
   for (const kind of ['sure', 'travaillee', 'osee'] as Kind[]) {
-    let top: Scored | null = null, tv = -Infinity;
+    let top: Rated | null = null, tv = -Infinity;
     // D'abord les tenues franchement dans le style ; les autres seulement s'il n'y a rien de mieux.
     for (const strict of [true, false]) if (!top) for (const o of all) {
       if (o.s.total < floor || (strict && o.s.style < inStyle) || pairKeys(o).some((k) => used.has(k))) continue;
-      let v = value[kind](o.s);
+      // Une part de la note, et jamais plus que les maximums : voir regles.ts.
+      let v = value[kind](o.s) + o.s.total * boostFor(o.read, kind, regles, o.s.like).part;
       for (const c of chosen) for (const g of o.list) {
         if (c.o.list.includes(g)) v -= { haut: 0.07, maille: 0.09, robe: 0.12, bas: 0.05, veste: 0.05, chaussures: 0.025, chapeau: 0.03, echarpe: 0.03 }[slotOf(g)];
       }
@@ -170,22 +175,25 @@ export function propose(r: Request): Result {
   const limit = Math.max(2.2, Math.min(...gaps) + 0.3);
   all = all.filter((_, i) => gaps[i]! <= limit);
 
-  let used = new Set<string>(), chosen: { kind: Kind; o: Scored }[] = [], looped = false;
+  const regles = reglesFor(r), rated: Rated[] = all.map((o) => ({ ...o, read: readRules(o, regles) }));
+  let used = new Set<string>(), chosen: Chosen[] = [], looped = false;
   for (let i = 0; i <= r.round; i++) {
-    const next = pick(all, used);
+    const next = pick(rated, used, regles);
     if (next.length) { chosen = next; continue; }
     looped = true;
     used = new Set();
-    chosen = pick(all, used);
+    chosen = pick(rated, used, regles);
   }
-  const said: string[] = [];
+  const said: string[] = [], named = new Set<string>();
   const outfits = chosen.map(({ kind, o }) => {
     const reasons = explain(o, x), options = [kind === 'osee' ? boldText(o) : null, reasons[1], reasons[2], reasons[0]].filter((t): t is string => !!t && !/^(Un peu léger|Tu risques)|un peu moins dans/.test(t));
+    const boost = boostFor(o.read, kind, regles, o.s.like), hit = boost.hits.find((h) => !named.has(h.id));
+    boost.hits.forEach((h) => named.add(h.id));
     // Trois cartes, trois phrases : on évite de redire la même chose.
     const start = (t: string) => t.split(' ').slice(0, 4).join(' ');
-    const pitch = options.find((t) => !said.includes(start(t))) ?? options[0]!;
+    const pitch = hit?.phrase ?? options.find((t) => !said.includes(start(t))) ?? options[0]!;
     said.push(start(pitch));
-    return { kind, ids: o.list.map((g) => g.id), score: o.s, reasons, pitch };
+    return { kind, ids: o.list.map((g) => g.id), score: o.s, reasons, pitch, boost };
   });
   const n = outfits.length;
   const notice = n < 3
@@ -218,10 +226,11 @@ export function alternatives(r: Request, ids: string[], slot: Slot): Alternative
     .sort((a, b) => b.score - a.score || (a.garment.id < b.garment.id ? -1 : 1));
 }
 /** Note et explication d'une tenue changée à la main. */
-export function judge(r: Request, ids: string[]): { score: Score; reasons: string[] } | null {
+export function judge(r: Request, ids: string[], kind: Kind = 'travaillee'): { score: Score; reasons: string[]; boost: Boost } | null {
   const list = ids.map((id) => r.garments.find((g) => g.id === id)).filter((g): g is Garment => !!g);
   const o = asOutfit(list);
   if (!o) return null;
   const x = context(r), score = scoreOutfit(o, x);
-  return { score, reasons: explain(o, x) };
+  const regles = reglesFor(r);
+  return { score, reasons: explain(o, x), boost: boostFor(readRules(o, regles), kind, regles, score.like) };
 }

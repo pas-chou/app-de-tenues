@@ -6,7 +6,8 @@ import { dayOf } from '../logic/dates';
 import { snap, unwear, wash, wearOnce } from '../logic/laundry';
 import { houseOn } from '../logic/houses';
 import { weatherFor } from '../logic/weather';
-import { deletePhotos, loadAll, photoIds, saveChange, type Change } from './db';
+import { downsOf, RULE_NAMES, STOP } from '../engine/regles';
+import { deletePhotos, deletePics, loadAll, photoIds, picIds, saveChange, type Change } from './db';
 
 export interface Toast { id: number; text: string; undo: (() => void) | null; action?: { label: string; run: () => void } }
 export interface State {
@@ -44,6 +45,7 @@ function merge(data: Data, c: Change): Data {
     worn: list(data.worn, c.worn, (w) => w.date),
     votes: list(data.votes, c.votes, (v) => v.id),
     layouts: list(data.layouts, c.layouts, (l) => l.key),
+    looks: list(data.looks, c.looks, (l) => l.id),
   };
 }
 /** Le changement contraire, pour « Annuler ». */
@@ -56,6 +58,7 @@ function inverse(data: Data, c: Change): Change {
   if (c.worn) inv.worn = back(data.worn, c.worn, (w) => w.date);
   if (c.votes) inv.votes = back(data.votes, c.votes, (v) => v.id);
   if (c.layouts) inv.layouts = back(data.layouts, c.layouts, (l) => l.key);
+  if (c.looks) inv.looks = back(data.looks, c.looks, (l) => l.id);
   return inv;
 }
 
@@ -97,6 +100,9 @@ async function cleanPhotos(): Promise<void> {
   const used = new Set(state.data.garments.map((g) => g.photoId));
   const lost = (await photoIds()).filter((id) => !used.has(id));
   if (lost.length) await deletePhotos(lost);
+  const kept = new Set(state.data.looks.filter((l) => l.pic).map((l) => l.id));
+  const gone = (await picIds()).filter((id) => !kept.has(id));
+  if (gone.length) await deletePics(gone);
 }
 export async function askPersist(): Promise<boolean> {
   try { return (await navigator.storage?.persisted?.()) || (await navigator.storage?.persist?.()) || false; } catch { return false; }
@@ -117,8 +123,8 @@ export function openDemo(): void {
   set({
     demo: true, toast: null,
     data: {
-      settings: { ...s, onboarded: true, styles: mine.styles.length ? mine.styles : ['decontracte', 'chic', 'streetwear'], neverColors: mine.neverColors, neverTypes: mine.neverTypes, houseNames: mine.houseNames, city: mine.city, weatherCache: mine.weatherCache, photoTipSeen: true },
-      garments, worn: [], votes: [], layouts: [],
+      settings: { ...s, onboarded: true, styles: mine.styles.length ? mine.styles : ['decontracte', 'chic', 'streetwear'], neverColors: mine.neverColors, neverTypes: mine.neverTypes, houseNames: mine.houseNames, city: mine.city, weatherCache: mine.weatherCache, photoTipSeen: true, trends: mine.trends, rulesOff: mine.rulesOff },
+      garments, worn: [], votes: [], layouts: [], looks: [],
     },
   });
 }
@@ -157,11 +163,16 @@ export function machineDone(house: HouseId): void {
   updateGarments(l.map(wash), `${l.length} ${l.length > 1 ? 'vêtements propres' : 'vêtement propre'}`);
 }
 export function removeGarment(id: string): void { apply({ garments: { [id]: null } }, 'Vêtement supprimé'); }
-export function vote(ids: string[], style: StyleId, value: 1 | -1): void {
+export function vote(ids: string[], style: StyleId, value: 1 | -1, rules: string[] = []): void {
   const id = `${state.today}|${[...ids].sort().join('+')}`;
   const had = state.data.votes.find((v) => v.id === id);
   if (had?.value === value) apply({ votes: { [id]: null } });
-  else apply({ votes: { [id]: { id, date: state.today, style, ids, value } } }, value > 0 ? 'Noté : ces associations reviendront plus souvent' : 'Noté : ces associations reviendront moins');
+  else {
+    const v = { id, date: state.today, style, ids, value, ...(rules.length ? { rules } : {}) };
+    const next = [...state.data.votes.filter((x) => x.id !== id), v];
+    const stopped = value < 0 ? rules.map((r) => (downsOf(next, r) === STOP ? RULE_NAMES.get(r) : null)).find(Boolean) : null;
+    apply({ votes: { [id]: v } }, value > 0 ? 'Noté : ces associations reviendront plus souvent' : stopped ? `Noté. L’app n’utilisera plus « ${stopped} ». Tu peux la reprendre dans les réglages.` : 'Noté : ces associations reviendront moins');
+  }
 }
 export function setHouseToday(h: HouseId): void {
   const s = state.data.settings;
