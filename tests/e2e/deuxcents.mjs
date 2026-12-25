@@ -1,6 +1,6 @@
 // 200 vêtements avec photo : ouverture, défilement, propositions.
 import { serve, browser, page, goto, check, PHONE } from './lib.mjs';
-const s = await serve(), b = await browser(), errors = [], p = await page(b, PHONE, s.url, errors);
+const s = await serve(process.env.SITE ?? 'docs'), b = await browser(), errors = [], p = await page(b, PHONE, s.url, errors);
 await p.locator('.onb').waitFor();
 await p.evaluate(async () => {
   const T = { tshirt: [1, 1], chemise: [2, 4], polo: [1, 3], sweat: [3, 1], pull: [3, 3], veste: [3, 2], manteau: [5, 4], pantalon: [2, 4], jean: [2, 2], jogging: [2, 1], baskets: [2, 1], habillees: [2, 5], bottines: [3, 3], casquette: [1, 1], echarpe: [3, 3] };

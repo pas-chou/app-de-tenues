@@ -34,3 +34,10 @@
 - **Une capture effacée part pour de bon à l'ouverture suivante de l'app**, pour que « Annuler » marche. Il en va de même des photos de vêtements.
 - **Sauvegarde au format 2**, avec les inspirations. L'app relit les anciennes ; une vieille version de l'app refuse les nouvelles.
 - **Fins de tendance** : ce sont des estimations, pas des données des sources.
+
+## Photos des styles
+
+- **De vraies photos à la place des dessins pour les 8 styles**, du domaine public (CC0), car le dépôt est public. Livrées dans l'app : aucune adresse extérieure, et elles marchent hors réseau.
+- **Cadrées sans visage reconnaissable** : la licence couvre la photo, pas l'image de la personne.
+- **Les tenues proposées gardent les vêtements de la personne** (ses photos, ou un dessin sans photo) : une photo trouvée sur internet montrerait un vêtement qu'elle n'a pas.
+- **Style néon abandonné** à sa demande. L'essai reste sur la branche `neon`, non fusionnée.

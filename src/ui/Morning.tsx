@@ -14,7 +14,7 @@ import { Icon } from './icons';
 import { LookHint } from './Looks';
 import { go } from './router';
 import { nextRound, roundOf, useProposals } from './session';
-import { artInk, StyleArt } from './StyleArt';
+import { StyleArt } from './StyleArt';
 
 /** Demande la météo si elle manque ou date de plus de 2 heures. */
 export function useWeatherRefresh(): 'ok' | 'busy' | 'error' {
@@ -173,7 +173,7 @@ export function Morning({ style }: { style: StyleId | null }) {
           <section class="ask">
             <h2>Quel style aujourd’hui ?</h2>
             <div class={cx('favs', fav.length === 1 && 'one')}>
-              {fav.map((id) => <button key={id} class="style-card" aria-pressed={style === id} onClick={() => pick(id)} style={{ color: artInk(id) }}><StyleArt id={id} /><span class="style-name">{STYLES[id].label}</span></button>)}
+              {fav.map((id) => <button key={id} class="style-card" aria-pressed={style === id} onClick={() => pick(id)}><StyleArt id={id} /><span class="style-name">{STYLES[id].label}</span></button>)}
             </div>
             {others.length > 0 && <div class="others">{others.map((id) => <button key={id} class="style-mini" aria-pressed={style === id} onClick={() => pick(id)}><StyleArt id={id} /><span>{STYLES[id].label}</span></button>)}</div>}
             <p class="side"><button class="link" onClick={() => go('looks')}><Icon n="images" s={20} />Refaire un look</button><button class="link dim" onClick={() => go('moment')}>En ce moment</button></p>

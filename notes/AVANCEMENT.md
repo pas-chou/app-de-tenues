@@ -18,3 +18,9 @@
 - [x] 5. Refaire un look, mes inspirations
 - [x] 6. Comparaison (`notes/COMPARAISON.md`)
 - [x] 7. Guide (`notes/TENDANCES.md`), captures, site, bilan
+
+## Photos des styles (branche `photos-styles`)
+
+- Fait : 8 vraies photos CC0 à la place des dessins de styles, regardées sur téléphone et PC, en clair et en sombre, et hors réseau. Néon retiré (jamais mis en ligne).
+- Vitesse avec 200 vêtements : limites dépassées sur un PC chargé, mais pas plus lent que la version en ligne mesurée au même moment.
+- Pas testé : vrai iPhone.
