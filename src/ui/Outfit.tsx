@@ -8,6 +8,7 @@ import { apply, layoutOf, say, useStore, vote, wear } from '../store/store';
 import { cx, Empty, GarmentImg, Sheet, Top } from './bits';
 import { giveFile, outfitImage } from './exportImage';
 import { Icon } from './icons';
+import { Details } from './Couleurs';
 import { arrange } from './layout';
 import { outfitPath } from './Morning';
 import { WhySheet } from './Style';
@@ -23,6 +24,8 @@ export function OutfitPage({ style, ids, kind }: { style: StyleId; ids: string[]
   const s = useStore(), { garments, votes, worn } = s.data;
   const [sel, setSel] = useState<string | null>(null);
   const [swap, setSwap] = useState<Slot | null>(null);
+  // La tenue d'avant un essai du « petit détail », pour y revenir d'un toucher.
+  const [trial, setTrial] = useState<{ from: string[]; to: string } | null>(null);
   const [busy, setBusy] = useState(false), [why, setWhy] = useState(false);
   const list = useMemo(() => ids.map((id) => garments.find((g) => g.id === id)).filter((g): g is Garment => !!g), [garments, ids.join()]);
   const layout = useMemo(() => layoutOf(ids), [s.data.layouts, ids.join()]);
@@ -57,6 +60,7 @@ export function OutfitPage({ style, ids, kind }: { style: StyleId; ids: string[]
     const next = [...list.filter((x) => slotOf(x) !== slot), ...(g ? [g] : [])].map((x) => x.id);
     setSwap(null); setSel(null);
     go(outfitPath(style, next, kind), true);
+    return next.join();
   };
   const today = worn.find((w) => w.date === s.today), isToday = !!today && [...today.ids].sort().join() === [...ids].sort().join();
   const blocked = list.filter((g) => !isAllowed(g, req));
@@ -94,6 +98,7 @@ export function OutfitPage({ style, ids, kind }: { style: StyleId; ids: string[]
       <div class="o-info">
         {info && <div class="why">{lead && <p>{lead.phrase} <button class="link" onClick={() => setWhy(true)}>Pourquoi ?</button></p>}{reasons.map((r, i) => <p key={i}>{r}</p>)}</div>}
         {blocked.length > 0 && !isToday && <p class="note warn">{blocked.map((g) => `${describe(g)} : ${g.dirty ? 'au sale' : g.house !== req.house ? `dans ${s.data.settings.houseNames[g.house]}` : 'pas adapté aujourd’hui'}`).join('. ')}.</p>}
+        {info && <Details list={list} req={req} ids={ids} kind={kind} before={trial?.to === ids.join()} onTry={(c) => setTrial({ from: ids, to: put(c.apres, c.slot) })} onBack={() => { const f = trial!.from; setTrial(null); go(outfitPath(style, f, kind), true); }} />}
         <ul class="parts">
           {[...list].sort((a, b) => ORDER.indexOf(slotOf(a)) - ORDER.indexOf(slotOf(b))).map((g) => (
             <li key={g.id}><button class={cx('part', sel === g.id && 'on')} onClick={() => setSwap(slotOf(g))} aria-label={`Changer : ${describe(g)}`}><GarmentImg g={g} /><span>{describe(g)}</span><Icon n="changer" s={20} /></button></li>

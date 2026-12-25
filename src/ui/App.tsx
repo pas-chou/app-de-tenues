@@ -5,6 +5,7 @@ import { closeDemo, closeToast, start, useStore, type Toast } from '../store/sto
 import { usePwa } from '../pwa';
 import { cx, Waiting } from './bits';
 import { AddPage, GarmentPage, Wardrobe } from './Garments';
+import { ColorsPage } from './Couleurs';
 import { Icon } from './icons';
 import { Laundry } from './Laundry';
 import { LookNew, LookPage, LookResult, LooksPage } from './Looks';
@@ -17,7 +18,7 @@ import { KIND_LABEL, type Kind } from '../engine/propose';
 import { go, useRoute } from './router';
 
 const TABS = [['matin', 'Matin'], ['vetements', 'Vêtements'], ['linge', 'Linge'], ['plus', 'Réglages']] as const;
-const TAB_OF: Record<string, string> = { matin: 'matin', tenue: 'matin', vetements: 'vetements', vetement: 'vetements', ajouter: 'vetements', linge: 'linge', plus: 'plus', looks: 'matin', look: 'matin', moment: 'matin', connaitre: 'vetements' };
+const TAB_OF: Record<string, string> = { matin: 'matin', tenue: 'matin', vetements: 'vetements', vetement: 'vetements', ajouter: 'vetements', linge: 'linge', plus: 'plus', looks: 'matin', look: 'matin', moment: 'matin', connaitre: 'vetements', couleurs: 'plus' };
 
 function ToastBox({ t, high }: { t: Toast; high: boolean }) {
   useEffect(() => { const k = setTimeout(() => closeToast(t.id), t.undo ? 8000 : 5000); return () => clearTimeout(k); }, [t.id]);
@@ -37,7 +38,7 @@ export function App() {
   const style = STYLE_IDS.includes(r[1] as StyleId) ? (r[1] as StyleId) : null;
   const tab = TAB_OF[page] ?? 'matin';
   const view = page === 'tenue' && style && r[2] ? <OutfitPage style={style} ids={r[2].split('.')} kind={r[3] && r[3] in KIND_LABEL ? (r[3] as Kind) : undefined} />
-    : page === 'looks' ? <LooksPage /> : page === 'look' ? (r[1] === 'version' ? <LookResult /> : r[1] && r[1] !== 'nouveau' ? <LookPage key={r[1]} id={r[1]} /> : <LookNew />) : page === 'moment' ? <MomentPage /> : page === 'connaitre' ? <KnowPage />
+    : page === 'looks' ? <LooksPage /> : page === 'look' ? (r[1] === 'version' ? <LookResult /> : r[1] && r[1] !== 'nouveau' ? <LookPage key={r[1]} id={r[1]} /> : <LookNew />) : page === 'moment' ? <MomentPage /> : page === 'connaitre' ? <KnowPage /> : page === 'couleurs' ? <ColorsPage key={r[1]} id={r[1]} />
     : page === 'vetements' ? <Wardrobe /> : page === 'vetement' && r[1] ? <GarmentPage key={r[1]} id={r[1]} />
     : page === 'ajouter' ? <AddPage plain={r[1] === 'sans-photo'} /> : page === 'linge' ? <Laundry /> : page === 'plus' ? <MorePage sub={r[1] ?? ''} /> : <Morning style={style} />;
   return (

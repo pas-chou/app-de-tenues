@@ -41,3 +41,12 @@
 - **Cadrées sans visage reconnaissable** : la licence couvre la photo, pas l'image de la personne.
 - **Les tenues proposées gardent les vêtements de la personne** (ses photos, ou un dessin sans photo) : une photo trouvée sur internet montrerait un vêtement qu'elle n'a pas.
 - **Style néon abandonné** à sa demande. L'essai reste sur la branche `neon`, non fusionnée.
+
+## Couleurs et petits détails
+
+- **Le guide conseille, il ne note pas** : l'ordre des tenues proposées ne change pas. Les 192 matins figés restent identiques.
+- **Un duo inconnu n'est pas affiché** : l'app ne dit pas « à éviter » quand les sources n'en parlent pas.
+- **Quand les sources se contredisent** (kaki et noir, marron et gris), le duo est « à oser » et la phrase le dit.
+- **Beige et gris** : délicat seulement sans jean ni blanc pour faire le lien, et jamais pour le gris foncé, dont les sources ne parlent pas.
+- **Une seule pièce à changer, propre, ici et adaptée au temps**. Ordre : corriger, réveiller une tenue toute calme, un meilleur accord, puis une variante (« Pour changer »).
+- **Deux gestes au plus par tenue**, choisis selon les pièces, le style et la météo.

@@ -14,6 +14,7 @@ import { getPhoto, putPhoto } from '../store/db';
 import { Chips, cx, Empty, GarmentImg, Sheet, Top, Waiting } from './bits';
 import { CutoutEditor } from './CutoutEditor';
 import { drawingUrl } from './drawings';
+import { GoesWith } from './Couleurs';
 import { Icon } from './icons';
 import { back, go } from './router';
 
@@ -180,6 +181,7 @@ export function GarmentPage({ id }: { id: string }) {
           <div class="line">
             <button class={cx('btn', g.dirty && 'main')} onClick={() => updateGarments([g.dirty ? wash(g) : soil(g)], g.dirty ? 'Remis au propre' : 'Mis au sale')}>{g.dirty ? 'Mettre au propre' : 'Mettre au sale'}</button>
             <button class="btn" onClick={() => set({ house: oth }, `Rangé dans ${names[oth]}`)}>Vers {names[oth]}</button>
+            <button class="btn" onClick={() => document.getElementById('avec-quoi')?.scrollIntoView({ block: 'start' })}>Avec quoi ça va</button>
           </div>
           <p class="hint">{g.dirty ? 'Au sale' : 'Propre'}, dans {names[g.house]}. {g.wears ? `Porté ${g.wears} fois depuis le dernier lavage.` : 'Pas encore porté depuis le dernier lavage.'}</p>
           <button class="colorline" onClick={() => setSheet('type')}><img src={drawingUrl({ type: g.type, color: g.color, pattern: 'uni', fit: 'normale' })} alt="" /><span>{t.label}</span><b>Changer</b></button>
@@ -195,6 +197,7 @@ export function GarmentPage({ id }: { id: string }) {
             <button class="ic" aria-label="Moins" disabled={g.washAfter === 1} onClick={() => set({ washAfter: g.washAfter === null ? 10 : Math.max(1, g.washAfter - 1) })}><Icon n="moins" /></button>
             <b aria-live="polite">{g.washAfter === null ? 'Jamais tout seul' : g.washAfter === 1 ? '1 fois' : `${g.washAfter} fois`}</b>
             <button class="ic" aria-label="Plus" disabled={g.washAfter === null} onClick={() => set({ washAfter: g.washAfter! >= 10 ? null : g.washAfter! + 1 })}><Icon n="ajouter" /></button></div></div>
+          <GoesWith g={g} />
           <button class="link danger" onClick={() => { removeGarment(g.id); back('vetements'); }}><Icon n="poubelle" s={20} />Supprimer ce vêtement</button>
         </div>
       </div>
