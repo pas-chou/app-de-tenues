@@ -102,7 +102,7 @@ function InstallPage() {
       : <ol class="how"><li>Dans Edge ou Chrome, cherche l’icône d’installation au bout de la barre d’adresse.</li><li>Accepte l’installation.</li><li>Sur iPhone : ouvre cette adresse dans Safari, touche Partager, puis « Sur l’écran d’accueil ».</li></ol>}</>}
     <p class="hint">{offlineReady ? 'L’app est prête à marcher sans réseau.' : 'Laisse l’app ouverte un instant avec du réseau : elle se prépare à marcher sans.'}</p></Page>;
 }
-const LIBS = [['Preact', 'MIT'], ['idb', 'ISC'], ['ONNX Runtime Web', 'MIT'], ['Modèle U²-Net (petite version)', 'Apache 2.0'], ['Police Familjen Grotesk', 'SIL OFL 1.1'], ['Données météo Open-Meteo.com', 'CC BY 4.0']];
+const LIBS = [['Photos des styles, StockSnap', 'Domaine public (CC0)'], ['Preact', 'MIT'], ['idb', 'ISC'], ['ONNX Runtime Web', 'MIT'], ['Modèle U²-Net (petite version)', 'Apache 2.0'], ['Police Familjen Grotesk', 'SIL OFL 1.1'], ['Données météo Open-Meteo.com', 'CC BY 4.0']];
 const About = () => <Page t="À propos" lead="Aucun compte, aucune publicité, aucun suivi. Les conseils viennent de règles écrites à la main, pas d’une intelligence artificielle. Seul le détourage utilise un petit modèle, dans ton appareil."><ul class="rows plain">{LIBS.map(([a, b]) => <li key={a}><span><b>{a}</b><small>{b}</small></span></li>)}</ul></Page>;
 
 export function MorePage({ sub }: { sub: string }) {

@@ -9,14 +9,14 @@ import { searchCity, type Place } from '../logic/weather';
 import { setSettings, useStore } from '../store/store';
 import { cx, toggle, Waiting } from './bits';
 import { Icon } from './icons';
-import { artInk, StyleArt } from './StyleArt';
+import { StyleArt } from './StyleArt';
 
 export function StylesEditor() {
   const { styles } = useStore().data.settings;
   return (
     <div class="style-grid">
       {STYLE_IDS.map((id) => (
-        <button key={id} class="style-card" aria-pressed={styles.includes(id)} onClick={() => setSettings({ styles: toggle(styles, id) })} style={{ color: artInk(id) }}>
+        <button key={id} class="style-card" aria-pressed={styles.includes(id)} onClick={() => setSettings({ styles: toggle(styles, id) })}>
           <StyleArt id={id} /><span class="style-name">{STYLES[id].label}</span><span class="tick"><Icon n="coche" s={18} /></span>
         </button>
       ))}
