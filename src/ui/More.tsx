@@ -29,6 +29,7 @@ export function More() {
     ['plus/maisons', 'Mes deux maisons', `${x.houseNames.a} et ${x.houseNames.b}${x.calendar ? ', avec calendrier' : ''}`],
     ['plus/meteo', 'Ma ville', x.city?.name ?? 'Temps choisi à la main'],
     ['plus/tendances', 'Astuces et tendances', rulesSummary(x, votes)],
+    ['couleurs', 'Les couleurs', 'Ce qui va ensemble, et les petits gestes'],
     ['looks', 'Mes inspirations', s.data.looks.length ? `${s.data.looks.length} ${s.data.looks.length > 1 ? 'looks gardés' : 'look gardé'}` : 'Aucune pour l’instant'],
     ['connaitre', 'Mieux connaître mes vêtements', 'Motif, matière et détails'],
     ['plus/portees', 'Tenues portées', worn.length ? `${worn.length}` : 'Aucune pour l’instant'],

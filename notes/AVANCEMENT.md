@@ -24,3 +24,12 @@
 - Fait : 8 vraies photos CC0 à la place des dessins de styles, regardées sur téléphone et PC, en clair et en sombre, et hors réseau. Néon retiré (jamais mis en ligne).
 - Vitesse avec 200 vêtements : limites dépassées sur un PC chargé, mais pas plus lent que la version en ligne mesurée au même moment.
 - Pas testé : vrai iPhone.
+
+## Couleurs et petits détails (branche `pepite`)
+
+- [x] 1. Recherche : guides lus et recoupés, liste dans `notes/COULEURS.md`
+- [x] 2. Guide des couleurs (`src/data/couleurs.ts`) et petits gestes (`src/data/gestes.ts`)
+- [x] 3. Sur une tenue : accord des couleurs, une pièce à changer à essayer d'un toucher, un ou deux gestes
+- [x] 4. Sur un vêtement : « Avec quoi ça va », avec ses propres vêtements
+- [x] 5. Réglages > Les couleurs : 25 couleurs, règles, gestes, sources
+- [x] 6. Tests, accessibilité, captures. Pas testé : un vrai iPhone, de vrais vêtements
