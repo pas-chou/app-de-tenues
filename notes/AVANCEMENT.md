@@ -33,3 +33,4 @@
 - [x] 4. Sur un vêtement : « Avec quoi ça va », avec ses propres vêtements
 - [x] 5. Réglages > Les couleurs : 25 couleurs, règles, gestes, sources
 - [x] 6. Tests, accessibilité, captures. Pas testé : un vrai iPhone, de vrais vêtements
+- [x] 7. En ligne le 25 décembre 2026 (fusion `99550cc`), vérifié sur le vrai site avec Edge et WebKit
