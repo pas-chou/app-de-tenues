@@ -18,7 +18,7 @@ await Promise.all([['tel clair', PHONE, 'light'], ['tel sombre', PHONE, 'dark'],
   await p.getByRole('button', { name: 'Décontracté' }).click(); await p.getByRole('button', { name: 'Chic' }).click();
   for (const w of ['jamais', 'maisons', 'ville', 'debut']) { await p.locator('.dock .btn').click(); await audit(p, w, found); }
   await p.getByRole('button', { name: 'Voir un exemple rempli' }).click(); await p.locator('.ask').waitFor(); await audit(p, 'matin', found);
-  for (const h of ['matin/chic', 'vetements', 'linge', 'ajouter', 'ajouter/sans-photo', 'plus', 'plus/donnees', 'plus/styles', 'plus/maisons', 'plus/meteo', 'plus/installer', 'plus/portees', 'plus/retenu', 'plus/apropos', 'plus/tendances', 'moment', 'connaitre', 'looks', 'look/nouveau']) { await goto(p, h); await audit(p, h, found); }
+  for (const h of ['matin/chic', 'vetements', 'linge', 'ajouter', 'ajouter/sans-photo', 'plus', 'plus/donnees', 'plus/styles', 'plus/maisons', 'plus/meteo', 'plus/installer', 'plus/portees', 'plus/retenu', 'plus/apropos', 'plus/tendances', 'plus/apparence', 'moment', 'connaitre', 'looks', 'look/nouveau']) { await goto(p, h); await audit(p, h, found); }
   await goto(p, 'vetements'); await p.locator('.tile').first().click(); await audit(p, 'fiche', found);
   await goto(p, 'matin/chic'); await p.locator('.outfit').first().click(); await audit(p, 'tenue', found); await p.locator('.part').first().click(); await audit(p, 'changer', found);
   await p.keyboard.press('Escape'); await p.waitForTimeout(100); check(await p.locator('dialog').count() === 0, `${name} : Échap ferme la feuille`);

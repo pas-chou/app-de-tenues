@@ -34,3 +34,10 @@
 - **Une capture effacée part pour de bon à l'ouverture suivante de l'app**, pour que « Annuler » marche. Il en va de même des photos de vêtements.
 - **Sauvegarde au format 2**, avec les inspirations. L'app relit les anciennes ; une vieille version de l'app refuse les nouvelles.
 - **Fins de tendance** : ce sont des estimations, pas des données des sources.
+
+## Style néon
+
+- **Néon sombre par défaut**, même si le téléphone est en clair : la lumière ne se voit pas sur un fond blanc. Réglages > Apparence permet Clair ou Comme le téléphone.
+- **Le choix reste dans l'appareil**, hors de la sauvegarde.
+- **La lumière marque ce qui est actif** (bouton principal, onglet, choix) et trois petits tubes : bleu pour la sûre, violet pour la travaillée, rose pour l'osée.
+- **Aucun filtre de lueur sur un élément fixe** : sur l'icône du menu, il doublait le temps de chaque image au défilement dans le moteur de Safari.

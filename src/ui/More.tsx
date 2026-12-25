@@ -13,6 +13,7 @@ import { CityEditor, HousesEditor, NeverEditor, StylesEditor } from './editors';
 import { giveFile } from './exportImage';
 import { Icon } from './icons';
 import { outfitPath } from './Morning';
+import { lookNow, setLook, type Look } from './apparence';
 import { allOver } from '../engine/moment';
 import { RulesPage, rulesSummary } from './Style';
 import { go } from './router';
@@ -21,6 +22,11 @@ import { layoutOf } from '../store/store';
 const mb = (n: number) => (n < 1_000_000 ? `${Math.max(1, Math.round(n / 1000))} Ko` : `${(n / 1_000_000).toFixed(1).replace('.', ',')} Mo`);
 const date = (t: number) => new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 
+const LOOKS: Record<Look, string> = { neon: 'Néon', clair: 'Clair', auto: 'Comme le téléphone' };
+function LookPage() {
+  const [v, set] = useState(lookNow());
+  return <Page t="Apparence" lead="En clair, l’app garde quelques touches de lumière. Elle est plus lisible en plein soleil."><div class="seg" role="group" aria-label="Apparence">{(Object.keys(LOOKS) as Look[]).map((k) => <button key={k} aria-pressed={v === k} onClick={() => { setLook(k); set(k); }}>{LOOKS[k]}</button>)}</div></Page>;
+}
 export function More() {
   const s = useStore(), { settings: x, worn, votes } = s.data;
   const rows: [string, string, string][] = [
@@ -35,6 +41,7 @@ export function More() {
     ['plus/retenu', 'Ce que l’app a retenu', votes.length ? `${votes.length} avis` : 'Aucun avis'],
     ['plus/donnees', 'Sauvegarde et données', x.lastBackupAt ? `Dernière sauvegarde le ${date(x.lastBackupAt)}` : 'Jamais sauvegardé'],
     ['plus/installer', 'Installer sur l’écran d’accueil', isInstalled() ? 'C’est fait' : 'Pour l’ouvrir comme une app'],
+    ['plus/apparence', 'Apparence', LOOKS[lookNow()]],
     ['plus/apropos', 'À propos', 'Sources et licences'],
   ];
   return (
@@ -116,6 +123,7 @@ export function MorePage({ sub }: { sub: string }) {
     case 'retenu': return <LearnedPage />;
     case 'donnees': return <DataPage />;
     case 'installer': return <InstallPage />;
+    case 'apparence': return <LookPage />;
     case 'apropos': return <About />;
     default: return <More />;
   }

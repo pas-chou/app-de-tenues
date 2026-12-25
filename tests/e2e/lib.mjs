@@ -10,11 +10,11 @@ export function serve(dir = 'docs', port = 0) {
     try { const b = await readFile(join(state.dir, f)); r.writeHead(200, { 'content-type': TYPES[extname(f)] ?? 'application/octet-stream', 'cache-control': 'max-age=600' }).end(b); } catch { r.writeHead(404).end(); }
   }); s.listen(port, '127.0.0.1', () => ok({ url: `http://localhost:${s.address().port}/depot/`, close: () => { s.closeAllConnections(); s.close(); }, state })); });
 }
-export const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'fr-FR' };
+export const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'fr-FR', ...(process.env.SOMBRE ? { colorScheme: 'dark' } : {}) };
 export const DESK = { viewport: { width: 1440, height: 900 }, locale: 'fr-FR' };
 export const browser = (name = process.env.NAV) => (name === 'webkit' ? webkit.launch() : chromium.launch({ channel: 'msedge' }));
 export async function page(b, opts, url, errors = []) {
-  const c = await b.newContext(opts); const p = await c.newPage(); p.setDefaultTimeout(8000);
+  const c = await b.newContext(opts); if (opts.colorScheme) await c.addInitScript(() => { try { localStorage.setItem('apparence', 'auto'); } catch { /* page vide */ } }); const p = await c.newPage(); p.setDefaultTimeout(8000);
   p.on('pageerror', (e) => errors.push(`page: ${e.message}`)); p.on('console', (m) => { if (m.type() === 'error') errors.push(`console: ${m.text()}`); });
   p.on('request', (r) => { const h = new URL(r.url()); if (/^http/.test(h.protocol) && h.hostname !== 'localhost' && !h.hostname.endsWith('open-meteo.com')) errors.push(`adresse extérieure : ${r.url()}`); });
   await p.goto(url); return p;
